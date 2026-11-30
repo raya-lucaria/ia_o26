@@ -104,7 +104,7 @@ def armar_demo(ruta, n):
 
 
 if ZIP_DE_PRUEBA and not RUTA_ZIP:      # la opción de §01
-    RUTA_ZIP = bajar_prueba("texto_anime.zip")
+    RUTA_ZIP = bajar_prueba(ZIPS_DE_PRUEBA[CUAL_PRUEBA])
 if RUTA_ZIP:
     assert os.path.exists(RUTA_ZIP), f"no existe {RUTA_ZIP}: revisa la ruta"
 else:

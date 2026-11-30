@@ -7,9 +7,13 @@
 # %% [codigo] s01-modo
 MODO = "corto"   # "corto" (≈ 20–25 min en T4) o "largo" (≈ 45–60 min)
 LARGO = MODO == "largo"
-# ¿Solo quieres probar el notebook? Con True, §02 baja un zip de prueba
-# del curso (fichas de 600 animes de MyAnimeList) y lo usa en vez del tuyo.
+# ¿Solo quieres probar el notebook? Con True, §02 baja un zip de prueba del
+# curso y lo usa en vez del tuyo. CUAL_PRUEBA elige cuál:
+#   "anime" → fichas de 600 animes (MyAnimeList); pide la de Frieren y otras
+#   "sql"   → preguntas sobre tablas → la consulta SQL (sql-create-context)
 ZIP_DE_PRUEBA = False
+CUAL_PRUEBA = "anime"
+ZIPS_DE_PRUEBA = {"anime": "texto_anime.zip", "sql": "texto_sql.zip"}
 
 # Instala solo lo que falta; no actualiza lo que Colab ya trae.
 import importlib.util
@@ -37,7 +41,9 @@ try:
         importlib.invalidate_caches()
 except PackageNotFoundError:
     pass
-print("MODO =", MODO, "· LARGO =", LARGO)
+assert CUAL_PRUEBA in ZIPS_DE_PRUEBA, f"CUAL_PRUEBA va en {list(ZIPS_DE_PRUEBA)}"
+print("MODO =", MODO, "· LARGO =", LARGO,
+      "· zip de prueba:", CUAL_PRUEBA if ZIP_DE_PRUEBA else "no")
 
 # %% [texto] s01-gpu-explica
 

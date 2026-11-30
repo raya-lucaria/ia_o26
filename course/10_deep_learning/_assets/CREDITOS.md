@@ -8,9 +8,15 @@ son `redes.entrenar_ejemplo()` sin μ y con μ, y una prueba coteja cada punto.
 
 Los notebooks (`.ipynb`) de este directorio no llevan fila: no son imágenes.
 
-Los dos zips de prueba de la clase 3 tampoco llevan fila en la tabla, pero
+Los cuatro zips de prueba de la clase 3 tampoco llevan fila en la tabla, pero
 sí traen su origen y su licencia en el `LEEME.md` de adentro:
 
+- `imagenes_ghibli.zip`: 120 fotogramas al azar (semilla 0) de
+  [`Nechintosh/ghibli`](https://huggingface.co/datasets/Nechintosh/ghibli),
+  que reúne la galería que Studio Ghibli publicó en
+  [ghibli.jp](https://www.ghibli.jp/info/013344/) para usarse libremente
+  «dentro del sentido común». Captions de BLIP2 limpiados, 512 px de lado
+  corto, JPEG recomprimido. Uso en clase, sin fines comerciales.
 - `imagenes_mariposas.zip`: 100 fotos al azar (semilla 0) de
   [`huggan/smithsonian_butterflies_subset`](https://huggingface.co/datasets/huggan/smithsonian_butterflies_subset),
   Smithsonian Open Access, CC0, ampliadas a 512 px de lado corto.
@@ -18,6 +24,9 @@ sí traen su origen y su licencia en el `LEEME.md` de adentro:
   [`lyfesan/myanimelist-top-anime-dataset`](https://huggingface.co/datasets/lyfesan/myanimelist-top-anime-dataset),
   MIT, barajadas con semilla 0. Solo datos de ficha (título, estudio,
   géneros, fuente, episodios, estreno), sin sinopsis ni texto de las obras.
+- `texto_sql.zip`: 400 ejemplos al azar (semilla 0) de
+  [`b-mc2/sql-create-context`](https://huggingface.co/datasets/b-mc2/sql-create-context),
+  CC BY 4.0.
 
 | Archivo | Qué muestra | Origen | Licencia |
 |---|---|---|---|

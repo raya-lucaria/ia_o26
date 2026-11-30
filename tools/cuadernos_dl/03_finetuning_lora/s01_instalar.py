@@ -7,9 +7,14 @@
 # %% [codigo] s01-modo
 MODO = "corto"   # "corto" (≈ 20–25 min en una T4) o "largo" (≈ 50–60 min)
 LARGO = MODO == "largo"
-# ¿Solo quieres probar el notebook? Con True, §02 baja un zip de prueba
-# del curso (100 fotos de mariposas de museo) y lo usa en vez del tuyo.
+# ¿Solo quieres probar el notebook? Con True, §02 baja un zip de prueba del
+# curso y lo usa en vez del tuyo. CUAL_PRUEBA elige cuál:
+#   "ghibli"    → 120 fotogramas de películas de Studio Ghibli
+#   "mariposas" → 100 fotos de mariposas de museo (Smithsonian)
 ZIP_DE_PRUEBA = False
+CUAL_PRUEBA = "ghibli"
+ZIPS_DE_PRUEBA = {"ghibli": "imagenes_ghibli.zip",
+                  "mariposas": "imagenes_mariposas.zip"}
 
 # Instala solo lo que falta; no actualiza lo que Colab ya trae.
 import importlib.util
@@ -37,7 +42,9 @@ try:
         importlib.invalidate_caches()
 except PackageNotFoundError:
     pass
-print("MODO =", MODO, "· LARGO =", LARGO)
+assert CUAL_PRUEBA in ZIPS_DE_PRUEBA, f"CUAL_PRUEBA va en {list(ZIPS_DE_PRUEBA)}"
+print("MODO =", MODO, "· LARGO =", LARGO,
+      "· zip de prueba:", CUAL_PRUEBA if ZIP_DE_PRUEBA else "no")
 
 # %% [texto] s01-gpu-explica
 
