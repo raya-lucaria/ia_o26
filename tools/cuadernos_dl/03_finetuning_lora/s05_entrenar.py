@@ -106,6 +106,8 @@ from peft import LoraConfig
 
 if tiene_lora():                      # si vuelves a correr esta celda
     UNET.delete_adapters("default")
+elif getattr(UNET, "_hf_peft_config_loaded", False):
+    UNET._hf_peft_config_loaded = False   # un intento anterior falló a medias
 semilla(0)
 UNET.add_adapter(LoraConfig(r=P["rango"], lora_alpha=P["rango"],
                             init_lora_weights="gaussian",
