@@ -9,6 +9,7 @@ Empaqueta `datos.jsonl`, `prompts.txt` y `LEEME.md` en la raíz de `texto.zip`. 
 | En tu computadora | Arrástralo al panel **📁 Archivos** de Colab y espera a que termine la carga. |
 | En Google Drive | Descomenta las líneas de Drive y ajusta la ruta en `RUTA_ZIP`. |
 | Si falla el arrastre | Descomenta la línea con `files.upload()` para abrir el selector de archivos. La ejecución espera a que elijas el zip. |
+| Solo quieres probar el notebook | Pon `ZIP_DE_PRUEBA = True` en la primera celda: se baja `texto_anime.zip` del repo del curso. |
 
 Con `RUTA_ZIP = ""`, el cuaderno busca primero `texto.zip` en `/content` y en la carpeta actual. También reconoce otros nombres si el zip trae `datos.jsonl` en la raíz. Si tienes varios zips, indica cuál usar en `RUTA_ZIP`. Si encuentra un zip de imágenes como entrada, te dirige al notebook 3.
 

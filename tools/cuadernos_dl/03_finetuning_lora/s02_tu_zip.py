@@ -28,6 +28,24 @@ def buscar(patron):
     return sorted(vistos, key=lambda p: p.stat().st_mtime, reverse=True)
 
 
+PRUEBAS = ("https://raw.githubusercontent.com/raya-lucaria/ia_o26/main/"
+           "course/10_deep_learning/_assets/")
+
+
+def bajar_prueba(nombre):
+    """Baja (una sola vez) un zip de prueba publicado en el repo del curso."""
+    import urllib.request
+    destino = Path.cwd() / nombre
+    if not destino.is_file():
+        print("Bajando el zip de prueba", nombre, "del repo del curso…")
+        parcial = destino.with_suffix(".parcial")
+        urllib.request.urlretrieve(PRUEBAS + nombre, parcial)
+        parcial.replace(destino)
+    return str(destino)
+
+
+if ZIP_DE_PRUEBA and not RUTA_ZIP:      # la opción de §01
+    RUTA_ZIP = bajar_prueba("imagenes_mariposas.zip")
 if RUTA_ZIP:
     if not Path(RUTA_ZIP).is_file():
         raise FileNotFoundError(f"No existe {RUTA_ZIP!r}. Revisa la ruta en el "

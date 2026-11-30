@@ -14,10 +14,14 @@ RUTA_ZIP = ""    # vacío: busca texto.zip; si no hay, arma el demo
 
 import glob
 import json
+import urllib.request
 import zipfile
+from pathlib import Path
 
 NB3 = ("https://colab.research.google.com/github/raya-lucaria/ia_o26/blob/"
        "main/course/10_deep_learning/_assets/03_finetuning_lora.ipynb")
+PRUEBAS = ("https://raw.githubusercontent.com/raya-lucaria/ia_o26/main/"
+           "course/10_deep_learning/_assets/")       # zips de prueba
 
 
 def tipo_de_zip(ruta):
@@ -50,6 +54,16 @@ def buscar_zip():
             f"Este notebook es de texto; las imágenes van en el notebook 3:\n"
             f"{NB3}")
     return None
+
+
+def bajar_prueba(nombre):
+    """Baja (una sola vez) un zip de prueba publicado en el repo del curso."""
+    destino = Path.cwd() / nombre
+    if not destino.is_file():
+        print("Bajando el zip de prueba", nombre, "del repo del curso…")
+        urllib.request.urlretrieve(PRUEBAS + nombre, destino.with_suffix(".tmp"))
+        destino.with_suffix(".tmp").replace(destino)
+    return str(destino)
 
 # %% [codigo] s02-demo
 def armar_demo(ruta, n):
@@ -89,6 +103,8 @@ def armar_demo(ruta, n):
     return ruta
 
 
+if ZIP_DE_PRUEBA and not RUTA_ZIP:      # la opción de §01
+    RUTA_ZIP = bajar_prueba("texto_anime.zip")
 if RUTA_ZIP:
     assert os.path.exists(RUTA_ZIP), f"no existe {RUTA_ZIP}: revisa la ruta"
 else:

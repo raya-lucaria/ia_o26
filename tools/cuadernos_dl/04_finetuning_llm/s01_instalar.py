@@ -7,6 +7,9 @@
 # %% [codigo] s01-modo
 MODO = "corto"   # "corto" (≈ 20–25 min en T4) o "largo" (≈ 45–60 min)
 LARGO = MODO == "largo"
+# ¿Solo quieres probar el notebook? Con True, §02 baja un zip de prueba
+# del curso (fichas de 600 animes de MyAnimeList) y lo usa en vez del tuyo.
+ZIP_DE_PRUEBA = False
 
 # Instala solo lo que falta; no actualiza lo que Colab ya trae.
 import importlib.util

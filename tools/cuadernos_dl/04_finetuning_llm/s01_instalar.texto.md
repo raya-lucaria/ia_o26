@@ -2,7 +2,10 @@
 
 ## 01 · Instalar y configurar
 
-Elige `MODO` en la primera línea de código. `LARGO` indica si activaste el modo largo. La celda instala los paquetes que faltan y conserva las versiones ya instaladas.
+Elige `MODO` en la primera línea de código. `LARGO` indica si activaste el modo largo.
+
+> **¿Solo quieres probar el notebook?** Pon `ZIP_DE_PRUEBA = True`. La sección 02 baja `texto_anime.zip` del repo del curso y lo usa como si fuera tu zip. Para tu dataset, déjalo en `False`.
+ La celda instala los paquetes que faltan y conserva las versiones ya instaladas.
 
 | Paquete | Para qué lo usamos |
 |---|---|
