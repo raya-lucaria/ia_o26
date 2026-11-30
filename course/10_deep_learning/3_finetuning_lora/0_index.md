@@ -61,6 +61,9 @@ muy pocos números. Es la idea de LoRA.
 >
 > Los dos siguen el formato de [[dl-tarea-dataset|la tarea]]: ábrelos para ver
 > cómo debe verse el tuyo.
+>
+> **O sin descargar nada:** en la primera celda de código del notebook pon
+> `ZIP_DE_PRUEBA = True` y la sección 02 baja el zip de prueba sola.
 
 `MODO = "corto"`, en la primera celda de código, deja la corrida en unos 25
 minutos en una T4. `MODO = "largo"` entrena más pasos y con más datos.

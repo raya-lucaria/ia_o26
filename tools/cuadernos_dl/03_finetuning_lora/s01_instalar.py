@@ -7,6 +7,9 @@
 # %% [codigo] s01-modo
 MODO = "corto"   # "corto" (≈ 20–25 min en una T4) o "largo" (≈ 50–60 min)
 LARGO = MODO == "largo"
+# ¿Solo quieres probar el notebook? Con True, §02 baja un zip de prueba
+# del curso (100 fotos de mariposas de museo) y lo usa en vez del tuyo.
+ZIP_DE_PRUEBA = False
 
 # Instala solo lo que falta; no actualiza lo que Colab ya trae.
 import importlib.util
