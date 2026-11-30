@@ -65,16 +65,23 @@ muy pocos números. Es la idea de LoRA.
 `MODO = "corto"`, en la primera celda de código, deja la corrida en unos 25
 minutos en una T4. `MODO = "largo"` entrena más pasos y con más datos.
 
-## Las mismas ocho secciones en los dos
+## Las mismas nueve secciones en los dos
+
+Cada notebook recorre un pipeline de entrenamiento completo: datos →
+benchmark del modelo base → entender el modelo → qué adaptamos → receta y
+schedule → entrenar → métricas → test una vez → laboratorio. Las celdas
+🎮 son para probar el modelo tú mismo; las 📝 son para anotar tus
+predicciones y lo que viste.
 
 - **1 · Instalar.** Paquetes, GPU y semillas.
 - **2 · Tu zip.** Dónde subirlo, la revisión del formato y la partición en train, validation y test.
-- **3 · Antes.** Qué hace el modelo base con tus `prompts.txt`.
-- **4 · LoRA por dentro.** $W=W_0+\frac{\alpha}{r}BA$: cuántos parámetros entrenas y cuánto pesa el adaptador.
-- **5 · Entrenar.** Un solo LoRA, con sus curvas de train y validation.
-- **6 · Ver LoRA.** El rango de $\Delta W$, las capas que más cambiaron y la perilla $\lambda$, que va del modelo base al tuyo.
-- **7 · Las métricas.** Qué mide cada una, qué valor es bueno y su trampa.
-- **8 · Testeo.** Base contra LoRA en test, una sola vez; olvido; descargar tu adaptador.
+- **3 · Antes.** La historia y la arquitectura del modelo preentrenado, dibujada desde el modelo cargado; qué hace con tus `prompts.txt`, y su benchmark en validation antes de entrenar.
+- **4 · LoRA por dentro.** $W=W_0+\frac{\alpha}{r}BA$: dónde se inyecta en la arquitectura, qué queda congelado, cuántos parámetros entrenas y cuánto pesa el adaptador.
+- **5 · Entrenar.** La receta (optimizer, learning rate, schedule) y la gráfica del learning rate antes de empezar; un solo LoRA, con sus curvas de train y validation.
+- **6 · Ver LoRA.** El rango de $\Delta W$, las capas que más cambiaron y la perilla $\lambda$, con un slider, que va del modelo base al tuyo.
+- **7 · Las métricas.** Qué mide cada una, qué valor es bueno y su trampa, con barras de antes y después.
+- **8 · Testeo.** Base contra LoRA en test, una sola vez: test es un punto ★ junto a las curvas, no una curva. Olvido, y descargar tu adaptador.
+- **9 · Laboratorio.** Juega con tu LoRA. Imágenes: cada generación junto a la imagen de train más parecida. Texto: la probabilidad de cada token y los candidatos al siguiente.
 
 > [!CAUTION]
 > Todas las decisiones se toman con **validation**. Test se mira **una sola vez, al final**, con el modelo ya elegido.

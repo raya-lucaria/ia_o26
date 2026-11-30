@@ -95,7 +95,9 @@ def perdida(conjunto, lora=True):
 
 
 print("t fijos de validation:", RUIDO_VAL[0].tolist())
-print(f"loss de validation del base: {perdida('validation', lora=False):.4f}")
+# La última cifra del benchmark del base (la sección 07 la suma a la tarjeta).
+LOSS_BASE_VAL = perdida("validation", lora=False)
+print(f"loss de validation del base: {LOSS_BASE_VAL:.4f} (LOSS_BASE_VAL)")
 
 # %% [texto] s05-entrenar-explica
 
@@ -126,6 +128,44 @@ SCHED = get_scheduler("cosine", OPT, num_warmup_steps=WARMUP,
 ESCALADOR = torch.amp.GradScaler("cuda", enabled=CUDA)
 print(f"AdamW lr={P['lr']} · warmup {WARMUP} pasos · cosine hasta "
       f"{P['pasos']} · batch {P['batch']}")
+
+# La receta, leída de los objetos reales que acabas de crear.
+CFG = UNET.peft_config["default"]
+RECETA = pd.DataFrame([
+    ("optimizer", f"AdamW · weight decay {OPT.defaults['weight_decay']}",
+     "Adam con decaimiento desacoplado: el estándar para ajustar redes grandes."),
+    ("learning rate", f"{OPT.defaults['lr']:g}",
+     "Chico: B parte de 0 y conviene moverlo con cuidado."),
+    ("warmup", f"{WARMUP} pasos",
+     "El lr sube desde 0: los primeros momentos de Adam son ruidosos."),
+    ("schedule", f"cosine hasta el paso {P['pasos']}",
+     "El lr baja suave hacia 0: pasos finos al final."),
+    ("batch", P["batch"], "Lo que cabe en la T4 a 512 px."),
+    ("rango r", CFG.r, "Cuántas direcciones puede usar ΔW en cada capa."),
+    ("α", CFG.lora_alpha, "α/r = 1: ΔW = BA, sin reescalar."),
+    ("dtype", f"W0 en {str(DTYPE)[6:]}, A y B en float32",
+     "fp16 ahorra memoria; A y B en fp32 para que GradScaler funcione."),
+    ("gradient clipping", "norma ≤ 1.0", "Un batch raro no da un salto enorme."),
+], columns=["qué", "valor", "por qué"]).set_index("qué")
+# El lr de cada paso, sacado de la función del scheduler real (sin avanzarlo).
+PASOS_LR = np.arange(1, P["pasos"] + 1)
+LRS = [OPT.defaults["lr"] * SCHED.lr_lambdas[0](k - 1) for k in PASOS_LR]
+
+# %% [texto] s05-receta-explica
+
+# %% [codigo] s05-receta
+# Solo lee RECETA y LRS (de la celda anterior): se puede repetir tras entrenar.
+display(RECETA)
+
+fig, ax = plt.subplots(figsize=(8, 3.2))
+ax.plot(PASOS_LR, LRS, color=COLORES["train"], lw=2)
+ax.axvspan(1, WARMUP + 1, color="gray", alpha=0.15, label=f"warmup ({WARMUP} pasos)")
+ax.set(xlabel="paso de entrenamiento", ylabel="learning rate",
+       title="El schedule: warmup lineal + cosine (antes de entrenar)")
+ax.ticklabel_format(axis="y", style="sci", scilimits=(0, 0))
+ax.legend(fontsize=8)
+plt.tight_layout()
+plt.show()
 
 # %% [codigo] s05-entrenar
 def un_paso(g):
@@ -190,23 +230,39 @@ print(f"listo: {paso} pasos en {(time.perf_counter() - inicio) / 60:.1f} min")
 # %% [texto] s05-curvas-explica
 
 # %% [codigo] s05-curvas
-pasos_tr, loss_tr = map(np.array, zip(*PERDIDAS_TRAIN))
-ventana = max(1, min(25, len(loss_tr) // 5))
-media = np.convolve(loss_tr, np.ones(ventana) / ventana, mode="valid")
-fig, eje = plt.subplots(figsize=(8, 3.8))
-eje.plot(pasos_tr, loss_tr, color=COLORES["train"], lw=0.7, alpha=0.3,
-         label="train (cada paso)")
-eje.plot(pasos_tr[ventana - 1:], media, color=COLORES["train"], lw=1.8,
-         label=f"train (media de {ventana} pasos)")
-eje.plot(*zip(*PERDIDAS_VAL), color=COLORES["validation"], lw=2.5,
-         marker="o", ms=4, label="validation (t, ε fijos)")
-eje.scatter([0], [PERDIDAS_VAL[0][1]], s=90, color=COLORES["base"], zorder=5,
-            label="paso 0 = el modelo base")
-eje.set(xlabel="paso", ylabel="MSE del ruido",
-        title=f"LoRA r={P['rango']}: loss de train y de validation")
-eje.legend(fontsize=8)
+def curvas(a1, a2):
+    """Izquierda: train y validation juntas. Derecha: validation sola, con su
+    propia escala, para ver cambios chicos."""
+    pasos_tr, loss_tr = map(np.array, zip(*PERDIDAS_TRAIN))
+    ventana = max(1, min(25, len(loss_tr) // 5))
+    media = np.convolve(loss_tr, np.ones(ventana) / ventana, mode="valid")
+    pv, lv = zip(*PERDIDAS_VAL)
+    a1.plot(pasos_tr, loss_tr, color=COLORES["train"], lw=0.7, alpha=0.3,
+            label="train (cada batch)")
+    a1.plot(pasos_tr[ventana - 1:], media, color=COLORES["train"], lw=1.8,
+            label=f"train (media de {ventana} pasos)")
+    for eje in (a1, a2):
+        eje.plot(pv, lv, color=COLORES["validation"], lw=2.5, marker="o",
+                 ms=4, label="validation (t, ε fijos)")
+        eje.scatter([0], [lv[0]], s=90, color=COLORES["base"], zorder=5,
+                    label="paso 0 = modelo base")
+        eje.set_xlabel("paso de entrenamiento")
+    a1.set(ylabel="loss (MSE del ruido)", title="Train y validation")
+    a2.set(ylabel="loss de validation",
+           title="Validation sola (otra escala)")
+    a2.annotate(f"{lv[-1]:.4f}", (pv[-1], lv[-1]), textcoords="offset points",
+                xytext=(0, 8), ha="center", color=COLORES["validation"])
+    a2.ticklabel_format(axis="y", useOffset=False)
+    a1.legend(fontsize=8)
+
+
+fig, (a1, a2) = plt.subplots(1, 2, figsize=(12, 3.8))
+curvas(a1, a2)
+fig.suptitle(f"Curvas de aprendizaje · LoRA r={P['rango']}", fontsize=11)
 plt.tight_layout()
 plt.show()
 cambio = PERDIDAS_VAL[-1][1] - PERDIDAS_VAL[0][1]
 print(f"validation: {PERDIDAS_VAL[0][1]:.4f} (base) → {PERDIDAS_VAL[-1][1]:.4f}"
       f" (LoRA) · cambio {cambio:+.4f} ({100 * cambio / PERDIDAS_VAL[0][1]:+.1f} %)")
+
+# %% [texto] s05-anota

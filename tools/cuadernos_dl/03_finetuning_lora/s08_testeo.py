@@ -42,6 +42,32 @@ for j, prompt in enumerate(PROMPTS):
 malla(imgs, filas=2 * len(PROMPTS), titulo="Tus prompts: antes y después",
       etiquetas=filas)
 
+# %% [texto] s08-curvas-explica
+
+# %% [codigo] s08-curvas
+# Las curvas de la sección 05 y, al final, test: UN punto, el modelo final.
+fig, (a1, a2) = plt.subplots(1, 2, figsize=(12, 3.8))
+curvas(a1, a2)
+paso_final = PERDIDAS_VAL[-1][0]
+loss_test = TABLA_TEST.loc["loss de difusión", "LoRA"]
+for eje in (a1, a2):
+    eje.scatter([paso_final], [loss_test], marker="*", s=320, zorder=6,
+                color=COLORES["test"], edgecolor="black",
+                label="test (una sola vez, modelo final)")
+a2.annotate(f"test {loss_test:.4f}", (paso_final, loss_test),
+            textcoords="offset points", xytext=(-14, 4), ha="right",
+            va="bottom", color=COLORES["test"], fontweight="bold")
+a2.set(title="Validation y test (otra escala)", ylabel="loss")
+a1.legend(fontsize=8)
+fig.suptitle("Train, validation y test", fontsize=11)
+plt.tight_layout()
+plt.show()
+
+barras({"validation": VAL, "test": TEST},
+       "VALIDATION y TEST · base vs LoRA, una gráfica por métrica")
+
+# %% [texto] s08-anota
+
 # %% [texto] s08-olvido-explica
 
 # %% [codigo] s08-olvido

@@ -2,7 +2,7 @@
 
 ## 07 · Métricas, explicadas
 
-Compara **base y LoRA en validation**. La loss y la perplexity evalúan los completions de referencia que quedaron tras tokenizar y recortar. Exact match y token F1 comparan las respuestas generadas con las referencias completas. La celda imprime cuántos ejemplos usa en cada cálculo.
+Compara **base y LoRA en validation**: el **antes** es el benchmark de la sección 03 y el **después** es tu LoRA. Las funciones ya se definieron allá; aquí se explica qué mide cada métrica. La loss y la perplexity evalúan los completions de referencia que quedaron tras tokenizar y recortar. Exact match y token F1 comparan las respuestas generadas con las referencias completas. La celda imprime cuántos ejemplos usa en cada cálculo.
 
 ### celda: s07-loss
 
@@ -45,5 +45,7 @@ Aquí los tokens son fragmentos separados por espacios tras la misma normalizaci
 La celda ilustra la diferencia con `>` y `>=` en SQL. Exact match vale cero, mientras F1 da crédito por los tokens compartidos.
 
 ### celda: s07-lee
+
+**Cómo leer las barras.** Hay una gráfica por métrica, porque cada una tiene su escala y su sentido: en loss y perplexity **más bajo es mejor (↓)**; en exact match y F1, **más alto (↑)**. Gris es el base, **antes** (el benchmark `BENCH_BASE` de la sección 03), morado el LoRA, **después**, y el número encima de cada barra es el de la tabla. El base no se vuelve a correr: es el mismo benchmark, con las mismas filas y límites. Si cambiaste `n_eval`, `max_new` o `max_len` después de la sección 03, la celda se detiene y te pide medir de nuevo el base. Las métricas usan el LoRA con $\lambda=1$, tal como se entrenó. Mira si las cuatro apuntan al mismo lado. Si la loss baja y F1 no se mueve, el modelo asigna más probabilidad a la referencia pero, al generar, todavía no la escribe.
 
 **Cómo leer las tablas.** Compara base y LoRA por columna. Las cuatro métricas usan las mismas filas; la línea de cobertura dice en cuántas entró la loss y si alguna referencia es más larga que `max_new`, en cuyo caso su exact match es 0 por construcción. Una loss `NaN` significa que ninguna fila conservó su completion. Busca menos loss y perplexity y más exact match y F1, según lo que importe en tu tarea. Abajo, cada fila muestra el prompt, la referencia y ambas respuestas. Los scores por ejemplo van de cero a uno. Si F1 sube y exact match se queda igual, busca qué conserva la respuesta y qué diferencias aún importan. Si la salida se ve cortada en la tabla, recuerda que los scores usan el texto completo que devolvió el generador.

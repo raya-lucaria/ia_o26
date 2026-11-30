@@ -117,3 +117,40 @@ dif = [np.abs(np.asarray(a, np.float32) - np.asarray(b, np.float32))
        for a, b in zip(imgs[:len(pares)], base)]
 print(f"λ = 0 contra el base: diferencia media {np.mean([d.mean() for d in dif]):.3f}"
       f", máxima {max(d.max() for d in dif):.0f} (escala 0–255)")
+
+# %% [texto] s06-pruebalo-explica
+
+# %% [codigo] s06-pruebalo
+# 🎮 Pruébalo: base y LoRA(λ) lado a lado, mismo prompt y misma semilla.
+MI_PROMPT = PROMPTS[0]        # o el prompt que probaste en la sección 03
+MI_LAMBDA = 1.0               # 0 = sin corrección · 1 = la entrenada
+MI_SEMILLA = 7
+
+
+def comparar(prompt, lam=1.0, semilla0=7):
+    """El base (adaptador apagado) y LoRA con escala λ, mismo ruido inicial."""
+    par = [(prompt, semilla0)]
+    imgs = generar(par) + generar(par, lora=True, escala=lam)
+    malla(imgs, filas=1, titulo=f"«{prompt}» · semilla {semilla0}",
+          etiquetas=["base", f"LoRA · λ = {lam:g}"])
+
+
+comparar(MI_PROMPT, MI_LAMBDA, MI_SEMILLA)
+
+# %% [codigo] s06-pruebalo-panel
+# Con controles: mueve λ, cambia prompt o semilla y presiona «Generar».
+try:
+    import ipywidgets as W
+except ImportError:
+    W = None
+if W is None:
+    print("Sin ipywidgets: cambia MI_LAMBDA arriba y vuelve a correr esa celda.")
+else:
+    ancho = W.Layout(width="95%")
+    panel({"prompt": W.Text(value=MI_PROMPT, description="prompt",
+                            layout=ancho),
+           "lam": W.FloatSlider(value=MI_LAMBDA, min=0.0, max=1.5, step=0.05,
+                                description="λ"),
+           "semilla0": W.IntSlider(value=MI_SEMILLA, min=0, max=999,
+                                   description="semilla")},
+          comparar)

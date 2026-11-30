@@ -42,3 +42,41 @@ display(pd.DataFrame({
 ).style.format({"parámetros": "{:,.0f}", "MB": "{:,.1f}",
                 "% del UNet": "{:.2f} %"}))
 print(f"Entrenas {N_LORA:,} números: {100 * N_LORA / N_UNET:.2f} % del UNet.")
+
+# %% [texto] s04-diagrama-explica
+
+# %% [codigo] s04-diagrama
+# El diagrama de la sección 03, ahora marcando qué se congela y qué se entrena.
+fig, ax = plt.subplots(figsize=(13, 4.6))
+dibujar_arquitectura(ax, lora={"capas": len(CAPAS), "n": N_LORA})
+ax.set_title("Qué fijamos y qué entrenamos")
+plt.show()
+
+
+def bloque(capa):
+    """down_blocks.1.attentions.0…to_q → «down_blocks.1»; mid_block… → «mid_block»."""
+    partes = capa.split(".")
+    return ".".join(partes[:2]) if partes[0].endswith("_blocks") else partes[0]
+
+
+# Por bloque del UNet: millones congelados (W0) y millones de LoRA (A y B).
+POR_BLOQUE = PARTES[PARTES["pieza"] == "UNet"].set_index("bloque")[["M"]]
+POR_BLOQUE["LoRA"] = (CAPAS["r(d+k)"].groupby(CAPAS.index.map(bloque)).sum()
+                      .reindex(POR_BLOQUE.index).fillna(0) / 1e6)
+fig, ax = plt.subplots(figsize=(8, 0.4 * len(POR_BLOQUE) + 1))
+y = np.arange(len(POR_BLOQUE))[::-1]
+ax.barh(y + 0.2, POR_BLOQUE["M"], 0.4, color=COLORES["base"],
+        label="congelado (W0)")
+ax.barh(y - 0.2, POR_BLOQUE["LoRA"].replace(0, np.nan), 0.4,
+        color=COLORES["LoRA"], label="LoRA: se entrena (A y B)")
+ax.set_xscale("log")
+ax.set_yticks(y, POR_BLOQUE.index, fontsize=8)
+ax.set(xlabel="millones de parámetros (escala log)",
+       title="UNet por bloque: congelado contra entrenable")
+ax.legend(fontsize=8, loc="lower right")
+plt.tight_layout()
+plt.show()
+sin = [b for b in POR_BLOQUE.index if POR_BLOQUE.loc[b, "LoRA"] == 0]
+print(f"Congelado: {N_PIPE:,} parámetros (todo el pipeline). Entrenable: "
+      f"{N_LORA:,} ({100 * N_LORA / N_PIPE:.2f} %).")
+print("Bloques sin LoRA (no tienen atención):", ", ".join(sin) or "ninguno")

@@ -15,7 +15,7 @@ propio del 04:
 - el notebook comiteado, si existe, tiene las mismas celdas que el
   generador (ignorando salidas) y pesa menos de 11 MB.
 
-Mientras falte alguna sección s00…s08, las pruebas sobre las fuentes reales
+Mientras falte alguna sección s00…s09, las pruebas sobre las fuentes reales
 se saltan con un mensaje que dice cuáles faltan.
 """
 import json
@@ -28,7 +28,7 @@ import gen_cuaderno_lora as gen03
 import gen_cuaderno_llm as gen
 
 NB = gen.DESTINO
-SECCIONES = range(9)
+SECCIONES = range(10)
 TOPE = 11 * 1024 * 1024  # mismo tope que los notebooks 02 y 03
 
 
@@ -121,3 +121,40 @@ def test_tamano_menor_11mb():
         pytest.skip(f"no existe {gen.RUTA_NB}")
     assert NB.stat().st_size <= TOPE, (
         f"{gen.RUTA_NB} pesa {NB.stat().st_size / 2**20:.1f} MB (> 11 MB)")
+
+
+def _codigo(generado):
+    return [(c["metadata"]["id"], gen.fuente(c)) for c in generado["cells"]
+            if c["cell_type"] == "code"]
+
+
+def test_celdas_de_codigo_cortas(generado):
+    """Cada celda de código cabe en una pantalla: ≤ 60 líneas."""
+    for clave, fuente in _codigo(generado):
+        n = len(fuente.split("\n"))
+        assert n <= 60, f"{clave}: {n} líneas (> 60)"
+
+
+def test_widgets_opcionales_y_con_boton(generado):
+    """Las celdas 🎮 no dependen de ipywidgets (lo importan dentro de un
+    try) y no generan al mover un control (sin `interact(`)."""
+    con_widgets = 0
+    for clave, fuente in _codigo(generado):
+        assert "interact(" not in fuente, f"{clave}: usa interact; va botón"
+        if "import ipywidgets" in fuente and not clave.startswith("s03-lado"):
+            con_widgets += 1
+            assert "try:" in fuente and "except ImportError" in fuente, (
+                f"{clave}: importa ipywidgets fuera de un try")
+    assert con_widgets >= 5, "faltan celdas 🎮 con controles"
+
+
+def test_laboratorio_despues_del_test(generado):
+    """§09 va después de §08 y avisa que no toca test; §08 dibuja el test
+    como un punto y no como curva."""
+    ids = [c["metadata"]["id"] for c in generado["cells"]]
+    assert max(i for i, c in enumerate(ids) if c.startswith("s08-")) < min(
+        i for i, c in enumerate(ids) if c.startswith("s09-"))
+    texto = {c["metadata"]["id"]: gen.fuente(c) for c in generado["cells"]}
+    assert "vuelve a tocar test" in texto["s09-intro"]
+    assert "una sola vez" in texto["s08-figura-explica"]
+    assert 'marker="*"' in texto["s08-figura"]

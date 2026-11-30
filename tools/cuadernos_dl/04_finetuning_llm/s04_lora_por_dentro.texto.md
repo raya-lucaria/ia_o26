@@ -27,6 +27,14 @@ $$
 | `o_proj` | Proyecta la salida de las cabezas de atención al ancho del modelo. |
 | `gate_proj`, `up_proj`, `down_proj` | Transforman la representación de cada token en el MLP. Reciben LoRA en modo largo. |
 
+### celda: s04-diagrama-explica
+
+### Qué agregamos y qué fijamos
+
+El diagrama de la sección 03, ahora con el adaptador puesto. **Morado**: las lineales que llevan LoRA, con sus parámetros entrenables por bloque, $r(d+k)$. **Gris**: lo que queda congelado, que es todo lo demás: embeddings, normas, LM head y las lineales sin adaptador.
+
+**Cómo leer las barras.** La escala es logarítmica: cada marca del eje vale diez veces la anterior. Sin ella, la barra morada no se vería. La tabla da el porcentaje entrenable por tipo de capa; donde no hay LoRA, es cero.
+
 ### celda: s04-lee
 
 **Cómo leer las tablas.** El porcentaje global divide los parámetros de $A$ y $B$ entre todos los parámetros del modelo con LoRA. En la tabla del primer bloque, cada porcentaje compara $r(d+k)$ con $dk$ para esa proyección. Solo los parámetros entrenables necesitan estados del optimizador. La memoria de entrenamiento también incluye las activaciones.

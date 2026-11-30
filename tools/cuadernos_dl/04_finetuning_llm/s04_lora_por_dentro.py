@@ -1,6 +1,7 @@
 # §4 · LoRA por dentro: las matemáticas, y la cuenta en TU modelo.
 # Publica CONFIG_LORA, lora_nuevo() (pone un adaptador nuevo, B = 0) y
-# capas_lora(). Deja LM con un adaptador recién puesto.
+# capas_lora(), y PARAMS_LORA (congelados y entrenables por tipo). Deja LM
+# con un adaptador recién puesto.
 
 # %% [texto] s04-intro
 
@@ -68,6 +69,23 @@ for n, m in capas.items():
                   "d·k": d * k, "r(d+k)": P["rango"] * (d + k),
                   "%": round(100 * P["rango"] * (d + k) / (d * k), 2)})
 display(pd.DataFrame(filas).set_index("capa"))
+
+# %% [texto] s04-diagrama-explica
+
+# %% [codigo] s04-diagrama
+# Dónde se inyecta LoRA y qué queda congelado, con los conteos reales.
+PARAMS_LORA = parametros_por_tipo()
+_N = LM.config.num_hidden_layers
+dibujar_arquitectura(
+    lora={t: int(n) // _N for t, n in PARAMS_LORA["entrenables"].items() if n},
+    titulo=f"Qué agregamos (morado) y qué fijamos (gris) · LoRA r = "
+           f"{P['rango']} · parámetros de LoRA por bloque")
+barras_parametros(PARAMS_LORA, "Congelados contra entrenables por tipo de "
+                  "capa (escala log)")
+_tabla = PARAMS_LORA.copy()
+_tabla["% entrenable"] = (100 * _tabla["entrenables"]
+                          / _tabla.sum(axis=1)).round(3)
+display(_tabla)
 
 # %% [codigo] s04-inicio
 # Con B = 0, ΔW = 0: el modelo con LoRA da EXACTAMENTE lo mismo que el base.

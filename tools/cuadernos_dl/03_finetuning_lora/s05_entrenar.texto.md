@@ -34,8 +34,26 @@ La celda imprime la configuración, estima el tiempo a partir de los primeros pa
 
 ### celda: s05-curvas-explica
 
-**Cómo leer la gráfica.**
+**Cómo leer la gráfica.** Eje horizontal: pasos de entrenamiento. Eje vertical: la loss, más baja es mejor.
 
-- **Train, en azul.** Cada batch trae nuevas imágenes o ruido. Sigue la media móvil para ver la tendencia.
-- **Validation, en naranja.** Los pares de ruido son fijos. Lee el cambio frente al punto gris del paso inicial, cuando $B=0$ y el modelo equivale al base.
+- **Izquierda, train (azul).** Cada batch trae otras imágenes y otro ruido, por eso la línea tenue salta mucho. Sigue la media móvil, la línea gruesa, para ver la tendencia.
+- **Izquierda y derecha, validation (naranja).** Se mide cada `P["val_cada"]` pasos con los mismos pares de ruido, así que dos puntos se pueden comparar. El punto gris del paso 0 es el modelo base, porque ahí $B=0$.
+- **Derecha.** La misma curva de validation con su propia escala. A la izquierda, el ruido de train aplasta cambios chicos de validation; aquí se ven.
 - Una pérdida de validation menor indica mejor predicción del ruido en ese split. La mejora puede ser pequeña si el modelo base ya predice bien. Si train baja y validation sube de forma sostenida, puede haber sobreajuste. Contrasta la tendencia con las mallas y las métricas de la sección 07.
+- ¿Y test? Aquí no aparece a propósito. Lo verás en la sección 08 como **un solo punto** al final de estas curvas.
+
+### celda: s05-receta-explica
+
+**La receta y el schedule, antes de entrenar.** En un pipeline real, la receta se escribe y se revisa antes de gastar GPU. La tabla la lee de los objetos que creó la celda anterior: el optimizer, el scheduler y la configuración del adaptador. La columna «por qué» da la razón de cada elección.
+
+**Cómo leer la gráfica.** El eje horizontal es el paso y el vertical el learning rate que usará cada actualización. En la franja gris, el *warmup*, el lr sube en línea recta desde casi 0. Después baja siguiendo medio coseno hasta casi 0 en el último paso. Los valores salen de la función del scheduler real, sin avanzarlo.
+
+### celda: s05-anota
+
+### 📝 Anota: ¿sobreajustó?
+
+*Doble clic en esta celda para escribir. Llénala mirando las dos gráficas de arriba.*
+
+- ¿Bajó la loss de validation respecto al paso 0? ¿Cuánto, en porcentaje? …
+- ¿Hubo un tramo en que train siguió bajando y validation subió? ¿En qué pasos? …
+- Con lo que ves, ¿cambiarías `P["pasos"]` o `P["lr"]`? ¿Por qué? …
