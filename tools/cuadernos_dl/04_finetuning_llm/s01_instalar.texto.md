@@ -4,7 +4,7 @@
 
 Elige `MODO` en la primera línea de código. `LARGO` indica si activaste el modo largo.
 
-> **¿Solo quieres probar el notebook?** Pon `ZIP_DE_PRUEBA = True`. La sección 02 baja `texto_anime.zip` del repo del curso y lo usa como si fuera tu zip. Para tu dataset, déjalo en `False`.
+> **¿Solo quieres probar el notebook?** Pon `ZIP_DE_PRUEBA = True`. La sección 02 baja un zip de prueba del repo del curso y lo usa como si fuera tu zip: `CUAL_PRUEBA = "anime"` (fichas de anime; sus prompts piden la de *Frieren*, la opción que viene puesta) o `"sql"` (preguntas → consulta SQL). Para tu dataset, déjalo en `False`.
  La celda instala los paquetes que faltan y conserva las versiones ya instaladas.
 
 | Paquete | Para qué lo usamos |

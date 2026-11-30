@@ -7,7 +7,7 @@
 | En tu computadora | Arrástralo al panel **📁 Archivos** de la izquierda y espera a que termine la carga. |
 | En Google Drive | Descomenta `drive.mount(...)` y pega la ruta del zip en `RUTA_ZIP`. |
 | Si falla el arrastre | Descomenta `files.upload()` para abrir el selector de archivos. |
-| Solo quieres probar el notebook | Pon `ZIP_DE_PRUEBA = True` en la primera celda: se baja `imagenes_mariposas.zip` del repo del curso. |
+| Solo quieres probar el notebook | Pon `ZIP_DE_PRUEBA = True` en la primera celda: se baja el de Ghibli, o el de mariposas con `CUAL_PRUEBA = "mariposas"`. |
 
 Con `RUTA_ZIP = ""`, se busca `imagenes*.zip` en `/content` y en la carpeta de trabajo. Si hay varios, se elige el más reciente. Si el tuyo tiene otro nombre, escribe su ruta en `RUTA_ZIP`. Si solo hay coincidencias con `texto*.zip`, la celda te dirige al notebook 4.
 

@@ -51,6 +51,9 @@ muy pocos números. Es la idea de LoRA.
 > **¿Quieres probar con un zip ya armado?** Descarga uno de estos y arrástralo
 > al panel 📁 tal cual, sin descomprimirlo ni cambiarle el nombre:
 >
+> - **[⬇ imagenes_ghibli.zip](../_assets/imagenes_ghibli.zip)** (8 MB), para el
+>   notebook 3: 120 fotogramas de películas de Studio Ghibli, de la galería
+>   que el estudio publicó para uso libre.
 > - **[⬇ imagenes_mariposas.zip](../_assets/imagenes_mariposas.zip)** (8 MB),
 >   para el notebook 3: 100 fotos de mariposas de museo, Smithsonian, CC0.
 > - **[⬇ texto_anime.zip](../_assets/texto_anime.zip)** (25 KB), para el
@@ -58,12 +61,16 @@ muy pocos números. Es la idea de LoRA.
 >   episodios, estreno), MIT. Sus prompts de prueba piden la ficha de
 >   *Frieren*, *Dungeon Meshi* y otros tres que **no** están en los datos:
 >   ¿aprende el formato?, ¿se inventa el estudio?
+> - **[⬇ texto_sql.zip](../_assets/texto_sql.zip)** (28 KB), para el
+>   notebook 4: 400 preguntas sobre tablas con su consulta SQL, CC BY 4.0.
 >
 > Los dos siguen el formato de [[dl-tarea-dataset|la tarea]]: ábrelos para ver
 > cómo debe verse el tuyo.
 >
 > **O sin descargar nada:** en la primera celda de código del notebook pon
-> `ZIP_DE_PRUEBA = True` y la sección 02 baja el zip de prueba sola.
+> `ZIP_DE_PRUEBA = True` y la sección 02 baja el zip de prueba sola. Viene
+> puesto el de Ghibli (notebook 3) y el de anime (notebook 4); `CUAL_PRUEBA`
+> cambia a `"mariposas"` o `"sql"`.
 
 `MODO = "corto"`, en la primera celda de código, deja la corrida en unos 25
 minutos en una T4. `MODO = "largo"` entrena más pasos y con más datos.

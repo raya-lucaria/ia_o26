@@ -45,7 +45,7 @@ def bajar_prueba(nombre):
 
 
 if ZIP_DE_PRUEBA and not RUTA_ZIP:      # la opción de §01
-    RUTA_ZIP = bajar_prueba("imagenes_mariposas.zip")
+    RUTA_ZIP = bajar_prueba(ZIPS_DE_PRUEBA[CUAL_PRUEBA])
 if RUTA_ZIP:
     if not Path(RUTA_ZIP).is_file():
         raise FileNotFoundError(f"No existe {RUTA_ZIP!r}. Revisa la ruta en el "
