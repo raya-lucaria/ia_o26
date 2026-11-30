@@ -8,6 +8,17 @@ son `redes.entrenar_ejemplo()` sin μ y con μ, y una prueba coteja cada punto.
 
 Los notebooks (`.ipynb`) de este directorio no llevan fila: no son imágenes.
 
+Los dos zips de prueba de la clase 3 tampoco llevan fila en la tabla, pero
+sí traen su origen y su licencia en el `LEEME.md` de adentro:
+
+- `imagenes_mariposas.zip`: 100 fotos al azar (semilla 0) de
+  [`huggan/smithsonian_butterflies_subset`](https://huggingface.co/datasets/huggan/smithsonian_butterflies_subset),
+  Smithsonian Open Access, CC0, ampliadas a 512 px de lado corto.
+- `texto_anime.zip`: las 600 series de TV más populares de
+  [`lyfesan/myanimelist-top-anime-dataset`](https://huggingface.co/datasets/lyfesan/myanimelist-top-anime-dataset),
+  MIT, barajadas con semilla 0. Solo datos de ficha (título, estudio,
+  géneros, fuente, episodios, estreno), sin sinopsis ni texto de las obras.
+
 | Archivo | Qué muestra | Origen | Licencia |
 |---|---|---|---|
 | `dl-red-2-3-2-1.svg` | La red 2–3–2–1 del hilo: capas 0 a 3 con su ancho d_l, cada neurona rotulada aᵢ⁽ˡ⁾, todas las flechas de peso, w₁₁⁽¹⁾ y w₃₂⁽¹⁾ rotulados y el tamaño de cada W⁽ˡ⁾ | Generado con `tools/gen_deep_learning.py` | Propio, CC BY-SA 4.0 |
