@@ -2,7 +2,7 @@
 
 ## 07 · Métricas, explicadas
 
-Compara **base y LoRA en validation**. Si piensas probar ajustes, ejecuta hasta esta sección y reserva la 08 para tu configuración final. Para evaluar las generaciones, `generadas` recorre los captions del split y vuelve al primero si necesita más. Base y LoRA reciben las mismas parejas de caption y semilla.
+Compara **base y LoRA en validation**. Si piensas probar ajustes, ejecuta hasta esta sección y reserva la 08 para tu configuración final. Para evaluar las generaciones, `generadas` recorre los captions del split y vuelve al primero si necesita más. Base y LoRA reciben las mismas parejas de caption y semilla. Son las mismas parejas del **benchmark** de la sección 03, donde también se definieron las funciones de medir: el base de esta sección es el de la tarjeta.
 
 CLIP representa imágenes y texto mediante embeddings. Con vectores normalizados $u$ y $v$, su similitud es $\cos(u,v)=u^\top v\in[-1,1]$. Un valor alto indica cercanía en el espacio de CLIP. Con pocas muestras, una sola imagen puede mover el promedio. Lee cada cifra junto con las mallas.
 
@@ -56,7 +56,7 @@ Si LoRA supera ampliamente la referencia, busca parecidos concretos con train an
 
 **Olvido con el adaptador activo**
 
-La celda compara el CLIP score de base y LoRA en tres prompts ajenos, con las mismas semillas para ambos modelos. Si alguno de los temas coincide con tu dataset, cambia `PROMPTS_AJENOS` antes de evaluar.
+La celda compara el CLIP score de base y LoRA en tres prompts ajenos, con las mismas semillas para ambos modelos. Si alguno de los temas coincide con tu dataset, cambia `PROMPTS_AJENOS` en la sección 03 y vuelve a ejecutar desde ahí.
 
 | Qué mide | Rango | Qué es bueno | Trampa |
 |---|---|---|---|
@@ -67,3 +67,12 @@ La celda compara el CLIP score de base y LoRA en tres prompts ajenos, con las mi
 **Cómo leer la tabla.** La diferencia «LoRA − base» tiene un sentido distinto en cada fila. Una loss puede bajar, el parecido al estilo subir y el vecino en train mantenerse cerca de su referencia. Revisa también si los captions y los prompts ajenos se siguen respetando. Las dos referencias de la tabla responden a preguntas distintas, descritas junto a cada métrica.
 
 **Cómo leer la malla.** Cada columna usa un caption de validation. Arriba ves la imagen real. En las dos filas inferiores, base y LoRA generan con el mismo caption y la misma semilla.
+
+### celda: s07-barras-explica
+
+**Antes → después, en barras.** Una gráfica por métrica. A la izquierda de cada una, **antes**: el modelo base tal como lo midió la tarjeta de benchmark de la sección 03. A la derecha, **después**: el adaptador LoRA, medido igual.
+
+- **Gris** es el base y **morado** es LoRA. La raya negra punteada es la referencia, en las dos métricas que la tienen.
+- Debajo del nombre de cada métrica está su sentido: **↓ mejor** (la loss), **↑ mejor** (CLIP score y parecido al estilo), **≈ referencia** (vecino en train: lejos por arriba sugiere copia) y **≈ base** (olvido: lo bueno es que LoRA no caiga).
+- Cada gráfica tiene su propia escala y **el eje vertical no empieza en 0**: así se ven diferencias chicas. Lee el número sobre cada barra antes de juzgar el tamaño de la diferencia.
+- La línea impresa debajo compara el base de hoy con su tarjeta. Usan las mismas imágenes y semillas, así que la diferencia debe ser cero o casi: en la GPU, fp16 puede mover la última cifra.

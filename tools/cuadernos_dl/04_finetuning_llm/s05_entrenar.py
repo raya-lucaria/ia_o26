@@ -1,44 +1,14 @@
 # §5 · Entrenar un LoRA r = 8 con la loss solo en los tokens del completion.
-# Publica tokenizar, TOKS, lote, perdida_suma, perdida_val, entrenar, HIST,
-# curvas. Deja LM con el adaptador entrenado.
+# Usa tokenizar, TOKS, lote, perdida_suma, perdida_val (de §03). Publica
+# programa, entrenar, HIST y curvas. Deja LM con el adaptador entrenado.
 
 # %% [texto] s05-intro
 
 # %% [codigo] s05-tokenizar
-import html
-
-import torch.nn.functional as F
 from transformers import get_cosine_schedule_with_warmup
 
-
-def tokenizar(ej):
-    """ids del prompt + completion y labels con -100 en el prompt."""
-    p_txt = formatear(ej["prompt"])
-    completo = TOK.apply_chat_template(
-        [{"role": "user", "content": ej["prompt"]},
-         {"role": "assistant", "content": ej["completion"]}], tokenize=False)
-    if completo.startswith(p_txt):       # «completion<|im_end|>»
-        c_txt = completo[len(p_txt):].rstrip("\n")
-    else:                                # plantilla rara: a mano
-        c_txt = ej["completion"] + TOK.eos_token
-    p = TOK(p_txt, add_special_tokens=False)["input_ids"]
-    c = TOK(c_txt, add_special_tokens=False)["input_ids"]
-    return {"ids": (p + c)[:P["max_len"]],
-            "labels": ([-100] * len(p) + c)[:P["max_len"]],
-            "n_prompt": len(p), "cortado": len(p) + len(c) > P["max_len"]}
-
-
-TOKS, RESUMEN = {}, {}
-for parte, ejs in DATOS.items():
-    todos = [dict(tokenizar(e), i=i) for i, e in enumerate(ejs)]  # i: su fila
-    # sin ningún token de completion (el prompt solo ya llena max_len): fuera
-    TOKS[parte] = [t for t in todos if any(l != -100 for l in t["labels"])]
-    RESUMEN[parte] = {"ejemplos": len(todos),
-                      "cortados": sum(t["cortado"] for t in todos),
-                      "descartados": len(todos) - len(TOKS[parte]),
-                      "tokens (mediana)": int(np.median(
-                          [len(t["ids"]) for t in todos]))}
-# El resumen de test espera a §08: aquí todavía puedes cambiar max_len.
+# tokenizar() y TOKS vienen de §03. El resumen de test espera a §08: aquí
+# todavía puedes cambiar max_len (y volver a ejecutar desde §03).
 display(pd.DataFrame({k: RESUMEN[k] for k in ["train", "validation"]}).T)
 assert TOKS["train"], "ningún ejemplo de train cabe en max_len: acorta prompts"
 
@@ -74,55 +44,19 @@ def ver_mascara(t, antes=40, despues=60):
 
 ver_mascara(TOKS["train"][0])
 
-# %% [codigo] s05-perdida
-def lote(items):
-    """Relleno a la derecha: pad en ids, 0 en la máscara, -100 en labels."""
-    largo = max(len(t["ids"]) for t in items)
-    ids = torch.full((len(items), largo), TOK.pad_token_id)
-    labels = torch.full((len(items), largo), -100)
-    mascara = torch.zeros((len(items), largo), dtype=torch.long)
-    for i, t in enumerate(items):
-        n = len(t["ids"])
-        ids[i, :n], labels[i, :n] = torch.tensor(t["ids"]), torch.tensor(t["labels"])
-        mascara[i, :n] = 1
-    return {"ids": ids.to(DEVICE), "mascara": mascara.to(DEVICE),
-            "labels": labels.to(DEVICE)}
-
-
-def perdida_suma(b):
-    """(suma de −log p del token correcto, número de tokens que cuentan).
-    El logit de la posición i predice el token i + 1: de ahí el corrimiento."""
-    logits = LM(input_ids=b["ids"], attention_mask=b["mascara"]).logits
-    objetivo = b["labels"][:, 1:]
-    suma = F.cross_entropy(logits[:, :-1].float().flatten(0, 1),
-                           objetivo.flatten(), ignore_index=-100,
-                           reduction="sum")
-    return suma, (objetivo != -100).sum()
-
-
-@torch.no_grad()
-def perdida_val(parte="validation", lora=True, n=None):
-    """Loss media por token de completion en las filas 0…n−1 de `parte`
-    (n = n_val_loss por omisión). NaN si ninguna conserva su completion."""
-    n = P["n_val_loss"] if n is None else n
-    items, suma, cuenta = [t for t in TOKS[parte] if t["i"] < n], 0.0, 0
-    estaba = LM.training
-    LM.eval()
-    with _sin_adaptador(LM, not lora):
-        for i in range(0, len(items), 2 * P["batch"]):
-            with torch.autocast("cuda", dtype=torch.float16, enabled=AMP):
-                s, k = perdida_suma(lote(items[i:i + 2 * P["batch"]]))
-            suma, cuenta = suma + s.item(), cuenta + k.item()
-    LM.train(estaba)
-    if cuenta == 0:
-        print(f"(loss de {parte}: NaN, ninguna de sus primeras {n} filas "
-              "conserva tokens de completion dentro de max_len)")
-        return float("nan")
-    return suma / cuenta
-
 # %% [texto] s05-entrenar-explica
 
 # %% [codigo] s05-entrenar
+WARMUP = max(1, round(0.05 * P["pasos"]))   # el 5 % de los pasos
+
+
+def programa(opt):
+    """El schedule del learning rate: sube lineal durante WARMUP pasos y
+    luego baja en coseno hasta 0 en el último paso."""
+    return get_cosine_schedule_with_warmup(
+        opt, num_warmup_steps=WARMUP, num_training_steps=P["pasos"])
+
+
 def _preparar():
     """Adaptador nuevo, checkpointing, AdamW, cosine con warmup, GradScaler."""
     lora_nuevo()
@@ -135,9 +69,7 @@ def _preparar():
     LM.config.use_cache = False           # el caché no sirve al entrenar
     entrenables = [p for p in LM.parameters() if p.requires_grad]
     opt = torch.optim.AdamW(entrenables, lr=P["lr"], weight_decay=0.0)
-    sched = get_cosine_schedule_with_warmup(
-        opt, num_warmup_steps=max(1, round(0.05 * P["pasos"])),
-        num_training_steps=P["pasos"])
+    sched = programa(opt)
     return entrenables, opt, sched, torch.amp.GradScaler("cuda", enabled=AMP)
 
 
@@ -206,6 +138,62 @@ def entrenar():
     LM.config.use_cache = True            # para generar rápido
     return hist
 
+# %% [texto] s05-receta-explica
+
+# %% [codigo] s05-receta
+# La receta de esta corrida, leída de P y de la configuración: nada a mano.
+_ejemplos = P["batch"] * P["acum"]
+RECETA = pd.DataFrame([
+    ("optimizer", "AdamW, weight_decay = 0",
+     "Ajusta el paso de cada parámetro con sus momentos; el adaptador es "
+     "chico y no se regulariza con weight decay."),
+    ("learning rate", f"{P['lr']:g}",
+     "LoRA aguanta un lr mayor que el fine-tuning completo: entrena pocas "
+     "matrices que parten de ΔW = 0."),
+    ("warmup", f"{WARMUP} pasos (5 %)",
+     "Al inicio, los momentos de Adam son ruidosos: el lr sube poco a poco."),
+    ("schedule", f"coseno hasta 0 en el paso {P['pasos']}",
+     "Pasos grandes al principio y pequeños al final, para asentar."),
+    ("pasos", f"{P['pasos']}", "Actualizaciones del adaptador."),
+    ("ejemplos por paso", f"batch {P['batch']} × acum {P['acum']} = {_ejemplos}",
+     "batch cabe en memoria; acum suma gradientes para un paso más estable."),
+    ("épocas (aprox.)", f"{P['pasos'] * _ejemplos / len(TOKS['train']):.1f}",
+     "Cuántas veces ve el modelo cada ejemplo de train."),
+    ("rango y escala", f"r = {P['rango']}, α = {P['alfa']} "
+     f"(α/r = {P['alfa'] / P['rango']:g})",
+     "r limita las direcciones de ΔW; α/r fija cuánto pesa (§04)."),
+    ("dónde", ", ".join(P["modulos"]), "Las lineales que llevan LoRA (§04)."),
+    ("LoRA dropout", f"{CONFIG_LORA.lora_dropout:g}",
+     "Apaga al azar parte de la entrada a la rama LoRA: regulariza."),
+    ("precisión", f"{str(DTYPE).replace('torch.', '')}, AMP = {AMP}",
+     "fp32 si cabe; fp16 con GradScaler en el modo largo (§01)."),
+    ("gradient clipping", "norma ≤ 1.0",
+     "Recorta un gradiente enorme antes de que desestabilice un paso."),
+    ("max_len", f"{P['max_len']} tokens", "Más largo, más memoria por ejemplo."),
+], columns=["ingrediente", "valor", "por qué"]).set_index("ingrediente")
+mostrar(RECETA)
+
+# %% [codigo] s05-schedule
+# El lr de cada paso, sacado del MISMO programa() que usará entrenar(), con
+# un optimizador de juguete (un parámetro que no aprende nada).
+_opt = torch.optim.AdamW([torch.zeros(1, requires_grad=True)], lr=P["lr"])
+_sched, LRS = programa(_opt), []
+for _ in range(P["pasos"]):
+    LRS.append(_sched.get_last_lr()[0])   # el lr con que se da este paso
+    _opt.step()
+    _sched.step()
+fig, eje = plt.subplots(figsize=(8, 3.2))
+pasos_lr = np.arange(1, P["pasos"] + 1)
+eje.plot(pasos_lr, LRS, color="black", lw=2)
+eje.axvspan(0.5, WARMUP + 1, color=COLORES["validation"], alpha=0.15)
+eje.text(WARMUP + 1, max(LRS) * 0.5, "  ← warmup", fontsize=9)
+eje.text(P["pasos"] * 0.6, max(LRS) * 0.75, "coseno →", fontsize=9)
+eje.set(xlabel="paso", ylabel="learning rate", ylim=(0, max(LRS) * 1.12),
+        title=f"Schedule del learning rate: pico {max(LRS):g} en el paso "
+              f"{pasos_lr[int(np.argmax(LRS))]}; llega a 0 tras el último")
+plt.tight_layout()
+plt.show()
+
 # %% [codigo] s05-correr
 inicio = time.perf_counter()
 HIST = entrenar()
@@ -218,19 +206,36 @@ if CUDA:
     print(f"memoria pico de la GPU: {torch.cuda.max_memory_allocated() / 1e9:.1f} GB")
 
 # %% [codigo] s05-curvas
-def curvas(hist, titulo="Loss solo en el completion"):
-    """Train delgada y tenue (un batch por punto); validation gruesa."""
-    fig, eje = plt.subplots(figsize=(7.5, 3.6))
+def curvas(hist, titulo="Curvas de train y validation", eje=None):
+    """Train delgada y tenue (un batch por punto); validation gruesa, con su
+    primer punto (el base, B = 0) y el último rotulados. Con `eje`, dibuja
+    ahí y no muestra (así §08 le agrega el test)."""
+    solo = eje is None
+    if solo:
+        _, eje = plt.subplots(figsize=(8, 3.8))
     eje.plot(*zip(*hist["train"]), color=COLORES["train"], lw=0.8,
-             alpha=0.5, label="train (cada paso)")
+             alpha=0.5, label="train (el batch de cada paso)")
     eje.plot(*zip(*hist["validation"]), color=COLORES["validation"], lw=2.5,
-             marker="o", ms=4, label="validation")
-    eje.set(xlabel="paso", ylabel="loss por token (nats)", title=titulo)
-    eje.legend()
-    plt.tight_layout()
-    plt.show()
+             marker="o", ms=4, label=f"validation ({P['n_val_loss']} filas, "
+             f"cada {P['val_cada']} pasos)")
+    (x0, y0), (x1, y1) = hist["validation"][0], hist["validation"][-1]
+    for x, y, rotulo in [(x0, y0, "base"), (x1, y1, "LoRA")]:
+        if np.isfinite(y):
+            eje.annotate(f"{rotulo}: {y:.3f}", (x, y), xytext=(0, 9),
+                         textcoords="offset points", ha="center", fontsize=9,
+                         color=COLORES["validation"], weight="bold")
+    eje.set(xlabel="paso (actualizaciones del adaptador)",
+            ylabel="loss por token (nats) · ↓ mejor", title=titulo)
+    eje.margins(y=0.15)
+    eje.legend(loc="upper right")
+    if solo:
+        plt.tight_layout()
+        plt.show()
+    return eje
 
 
-curvas(HIST)
+curvas(HIST, "Curvas de train y validation · loss solo en el completion")
 
 # %% [texto] s05-lee
+
+# %% [texto] s05-anota

@@ -15,6 +15,26 @@ La primera tabla repite las cinco métricas con el split de **test** para la los
 | **Test** | Cada columna muestra una imagen real y dos generaciones con su caption. Base y LoRA comparten el ruido inicial. |
 | **Tus prompts** | Cada prompt tiene una fila «antes», recuperada de la sección 03, y una «después». Compara la misma columna para mantener fija la semilla. |
 
+### celda: s08-curvas-explica
+
+**Train, validation y test en una sola figura.** Son las curvas de la sección 05 con un elemento nuevo: la estrella verde ★, la loss del modelo final en **test**.
+
+- **Test no es una curva porque se mira una sola vez.** Train y validation se midieron durante el entrenamiento. Si hubiéramos evaluado test en cada paso, habríamos podido elegir el paso en que mejor salía, y entonces test ya habría servido para decidir: dejaría de ser una medida honesta de imágenes nuevas.
+- Por eso la estrella va **al final**, en el último paso, y solo para el adaptador ya elegido.
+- Validation y test son imágenes distintas, así que la estrella puede quedar algo arriba o abajo de la curva naranja sin que nada esté mal. Para comparar modelos, mira base contra LoRA **dentro** de cada split.
+
+**Cómo leer las barras.** Es la figura de la sección 07 con dos grupos por métrica: validation a la izquierda y test a la derecha. En cada grupo, la barra gris es el **antes** (en validation, la misma cifra de la tarjeta de benchmark de la sección 03) y la morada el **después**. Si LoRA le gana al base en validation y también en test, la mejora no fue suerte de validation. Si en test se invierte, repórtalo: es lo que test está para descubrir.
+
+### celda: s08-anota
+
+### 📝 Anota: ¿se cumplió tu predicción?
+
+*Doble clic en esta celda para escribir. Vuelve a leer lo que anotaste en la sección 03.*
+
+- Lo que predije que cambiaría, y lo que de verdad cambió: …
+- La métrica que más se movió entre antes y después, en validation y en test: …
+- Algo que me sorprendió al ver las mallas de test: …
+
 ### celda: s08-olvido-explica
 
 **Cómo leer la malla.** Por cada prompt ajeno hay una fila del base y otra de LoRA. Compara dentro de la misma columna. Distingue entre un cambio de estilo y un caso en que desaparece el objeto o la escena que pediste.

@@ -33,3 +33,13 @@ Al generar, la perilla aplica $W=W_0+\lambda\,\Delta W$.
 **Cómo leer la malla.** Cada fila cambia $\lambda$. Dentro de una columna, el primer prompt y el ruido inicial se mantienen fijos. Una corrección más intensa puede hacer visible un cambio sutil o producir artefactos. La imagen se obtiene en varios pasos de denoising, así que el cambio visual puede ser no lineal.
 
 La celda también compara, píxel por píxel, $\lambda=0$ con el adaptador apagado. Como la corrección se anula, se espera una diferencia nula o cercana a cero.
+
+### celda: s06-pruebalo-explica
+
+### 🎮 Pruébalo: la perilla λ en tus manos
+
+La malla de arriba fijó cuatro valores de $\lambda$. Ahora elige tú.
+
+- A la izquierda siempre está el **base**, con el adaptador apagado. A la derecha, **LoRA con tu $\lambda$**. Los dos parten del mismo ruido.
+- Cambia `MI_PROMPT`, `MI_LAMBDA` y `MI_SEMILLA` y vuelve a ejecutar la celda, o usa el panel de abajo: mueve el slider de $\lambda$ entre 0 y 1.5 y presiona **Generar**. Mover el slider no genera nada; el botón sí.
+- Busca el valor de $\lambda$ en que aparece tu estilo y el valor en que empiezan los artefactos. Prueba también un prompt ajeno a tu dataset.

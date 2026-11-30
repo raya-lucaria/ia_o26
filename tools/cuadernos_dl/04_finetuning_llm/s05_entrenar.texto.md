@@ -40,8 +40,30 @@ El prefijo sigue en $x_{<i}$ y condiciona la respuesta. El promedio da el mismo 
 
 `entrenar()` crea un adaptador nuevo cada vez. Si `GradScaler` detecta gradientes no finitos, se salta la actualización y el scheduler no avanza. Si se agotan los intentos, la celda avisa cuántas actualizaciones válidas hizo. Si la loss sale no finita, o la escala de `GradScaler` llega a 0, la celda se detiene con un mensaje en vez de contar un paso que no actualizó nada.
 
+### celda: s05-receta-explica
+
+### La receta y el schedule, antes de entrenar
+
+Antes de gastar GPU, escribe la receta completa y revísala. La tabla sale de `P` y de la configuración del adaptador, y cada ingrediente trae una línea de por qué.
+
+**Cómo leer la gráfica.** Es el learning rate con el que se dará cada paso, sacado del mismo `programa()` que usará `entrenar()`. En la franja naranja (**warmup**) sube en línea recta desde 0 hasta el pico. Después baja en forma de **coseno** y llegaría a 0 justo después del último paso. El primer paso usa lr 0: así funciona este scheduler.
+
 ### celda: s05-lee
 
-**Cómo leer la gráfica.** Sigue la tendencia azul de **train**, que registra la loss de los batches de cada paso. En naranja, **validation** vuelve a medir los mismos ejemplos tokenizados. Su punto inicial corresponde a la salida del base, porque $B=0$.
+**Cómo leer la gráfica.** El eje horizontal cuenta pasos y el vertical la loss por token: **más abajo es mejor**.
+
+- **Train** (azul, delgada) es la loss del batch de cada paso. Salta de un paso a otro porque cada batch trae ejemplos distintos; sigue su tendencia, no cada pico.
+- **Validation** (naranja, gruesa) vuelve a medir siempre las mismas filas, que el modelo no usa para aprender. Su primer punto, rotulado «base», es el modelo sin entrenar, porque $B=0$; el último, rotulado «LoRA», es tu adaptador final.
+- **Test no aparece aquí, a propósito.** Se mide una sola vez, en la sección 08, y entonces lo agregamos a esta misma gráfica como un punto.
 
 La loss está en *nats* por token. Cuanto menor es, mayor es la media geométrica de las probabilidades asignadas a los tokens esperados, $e^{-\mathcal L}$. Si train baja y validation sube de forma sostenida, puede haber sobreajuste. La mejora puede ser pequeña si el base ya resuelve la tarea o si los ejemplos muestran patrones difíciles de aprender con esta configuración. Contrasta las curvas con las respuestas de la sección 07.
+
+### celda: s05-anota
+
+### 📝 Anota: ¿sobreajustó?
+
+*Doble clic para escribir.*
+
+- **La curva de train:** ¿bajó? ¿se aplanó? …
+- **La curva de validation:** ¿bajó con train, se aplanó o empezó a subir? …
+- **Mi diagnóstico (aprende, se estancó o sobreajusta) y qué cambiaría en la receta:** …
