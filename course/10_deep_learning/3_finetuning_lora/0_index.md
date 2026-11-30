@@ -47,6 +47,21 @@ muy pocos números. Es la idea de LoRA.
    pesa mucho, súbelo a tu Drive; el notebook explica cómo leerlo de ahí.
 4. **Entorno de ejecución → Ejecutar todas.** Si no subiste nada, corre con el demo.
 
+> [!TIP]
+> **¿Quieres probar con un zip ya armado?** Descarga uno de estos y arrástralo
+> al panel 📁 tal cual, sin descomprimirlo ni cambiarle el nombre:
+>
+> - **[⬇ imagenes_mariposas.zip](../_assets/imagenes_mariposas.zip)** (8 MB),
+>   para el notebook 3: 100 fotos de mariposas de museo, Smithsonian, CC0.
+> - **[⬇ texto_anime.zip](../_assets/texto_anime.zip)** (25 KB), para el
+>   notebook 4: la ficha de 600 animes de MyAnimeList (estudio, géneros,
+>   episodios, estreno), MIT. Sus prompts de prueba piden la ficha de
+>   *Frieren*, *Dungeon Meshi* y otros tres que **no** están en los datos:
+>   ¿aprende el formato?, ¿se inventa el estudio?
+>
+> Los dos siguen el formato de [[dl-tarea-dataset|la tarea]]: ábrelos para ver
+> cómo debe verse el tuyo.
+
 `MODO = "corto"`, en la primera celda de código, deja la corrida en unos 25
 minutos en una T4. `MODO = "largo"` entrena más pasos y con más datos.
 
