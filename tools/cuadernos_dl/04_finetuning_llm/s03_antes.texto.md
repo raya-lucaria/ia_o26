@@ -25,6 +25,8 @@ La primera celda carga el tokenizer y el modelo, imprime cuántos parámetros ti
 - **MLP.** `gate_proj` y `up_proj` ensanchan cada token; `down_proj` lo regresa al ancho del modelo.
 - **Residual (verde).** Cada parte suma su resultado a la entrada, en lugar de reemplazarla.
 
+La caja del tokenizer cuenta los tokens que el tokenizer sabe escribir. La matriz de embeddings puede tener algunas filas de más, de relleno, que ningún texto usa: por eso sus cifras no coinciden.
+
 En modo `RAPIDO` el modelo es diminuto y las cifras también: el dibujo es el mismo.
 
 ### celda: s03-parametros-explica
@@ -52,7 +54,7 @@ En modo `RAPIDO` el modelo es diminuto y las cifras también: el dibujo es el mi
 Un LLM es, en el fondo, una máquina de repartir probabilidad sobre el siguiente token. Las barras muestran los cinco candidatos más probables del modelo base.
 
 - **Arriba**, el primer token de la respuesta a tu primer prompt de `prompts.txt`. ¿Empieza ya como tus completions?
-- **Abajo**, un caso de conocimiento general: después de «La capital de Francia es», el preentrenamiento debería poner a « París» muy arriba.
+- **Abajo**, un caso de conocimiento general: después de «La capital de Francia es», el preentrenamiento debería poner muy arriba el **inicio** de « París». Una palabra puede ocupar varios tokens y la barra solo muestra el siguiente: la línea de abajo dice en qué tokens se parte « París», así sabes cuál buscar.
 
 En los rótulos, `␣` marca un espacio y `↵` un salto de línea: el espacio suele ir pegado **al inicio** del token. En la sección 09 harás la misma pregunta con tu LoRA.
 

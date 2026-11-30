@@ -25,7 +25,9 @@ Un modelo de lenguaje no escribe palabras: asigna una probabilidad a cada token 
 
 - **Rojo** es un token que el modelo casi no esperaba ($p\approx 0$); **verde**, uno del que estaba seguro ($p\approx 1$). Pasa el ratón por un token para leer su $p$ exacta.
 - **Sin referencia**, cada modelo colorea **su propia** respuesta greedy. Busca dónde duda: suele ser donde empieza un dato concreto, como un nombre o una cifra.
-- **Con referencia**, los dos modelos colorean **el mismo** texto, la respuesta esperada. Es *teacher forcing*, igual que en la loss. El número de cada tarjeta, $-\log p$ medio, es la loss de ese ejemplo: el LoRA debería mostrar más verde y un número menor en los tokens de formato que aprendió.
+- **Con referencia**, los dos modelos colorean **el mismo** texto, la respuesta esperada. Es *teacher forcing*, igual que en la loss. La referencia se prepara con la misma `tokenizar()` de la sección 05: lleva su marca de fin, `[fin]`, y se recorta a `max_len`. Por eso el número de cada tarjeta es **la loss de la sección 05 en ese ejemplo**. El LoRA debería mostrar más verde y un número menor en los tokens de formato que aprendió.
+- **Sin referencia**, el número es el $-\log p$ medio de la respuesta que **cada modelo eligió**. No es una loss contra nada: con greedy, mide qué tan seguro estaba de sus propios tokens.
+- Un prompt más largo que `max_len` no se colorea: la celda te pide acortarlo, para no llenar la memoria de la GPU.
 
 ### celda: s09-top5-explica
 

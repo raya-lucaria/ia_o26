@@ -23,7 +23,7 @@ La primera tabla repite las cinco métricas con el split de **test** para la los
 - Por eso la estrella va **al final**, en el último paso, y solo para el adaptador ya elegido.
 - Validation y test son imágenes distintas, así que la estrella puede quedar algo arriba o abajo de la curva naranja sin que nada esté mal. Para comparar modelos, mira base contra LoRA **dentro** de cada split.
 
-**Cómo leer las barras.** Es la figura de la sección 07 con dos grupos por métrica: validation a la izquierda y test a la derecha. En cada grupo, la barra gris es el **antes** (en validation, la misma cifra de la tarjeta de benchmark de la sección 03) y la morada el **después**. Si LoRA le gana al base en validation y también en test, la mejora no fue suerte de validation. Si en test se invierte, repórtalo: es lo que test está para descubrir.
+**Cómo leer las barras.** Es la figura de la sección 07 con dos grupos por métrica: validation a la izquierda y test a la derecha. En cada grupo, la barra gris es el **antes** (en validation, la misma cifra de la tarjeta de benchmark de la sección 03) y la morada el **después**. Si LoRA le gana al base en validation y también en test, la mejora también se observó en esta muestra de test; con pocas imágenes por split, tómalo como indicio, no como prueba. Si en test se invierte, repórtalo: es lo que test está para descubrir. En la gráfica de olvido, el segundo grupo dice «semillas nuevas»: usa los mismos prompts ajenos con otras semillas, sin ejemplos de test.
 
 ### celda: s08-anota
 

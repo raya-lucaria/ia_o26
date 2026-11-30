@@ -10,7 +10,7 @@
 
 **Train, validation y test en una sola gráfica.** Es la gráfica de la sección 05 con un punto más: la ★ verde es la loss del **modelo final en test**.
 
-- **Por qué test es un punto y no una curva.** Test se mira **una sola vez**, con el modelo final. Una curva sale de medir en cada paso, y medir en cada paso sirve para **decidir**: cuándo parar, qué `lr` usar, qué $\lambda$. Esas decisiones ya las tomaste con validation. Si hubiéramos medido test en cada paso, también lo estaríamos usando para decidir y dejaría de ser una medición limpia.
+- **Por qué test es un punto y no una curva.** Test se mira **una sola vez**, con el modelo final. Una curva sale de medir en cada paso, y medir en cada paso sirve para **decidir**: cuándo parar o qué `lr` usar. Esas decisiones ya las tomaste con validation. (Aquí se mide el LoRA con $\lambda=1$; la perilla de la sección 06 fue exploración y no cambia este modelo.) Si hubiéramos medido test en cada paso, también lo estaríamos usando para decidir y dejaría de ser una medición limpia.
 - **Cómo leerla.** Compara la ★ con el último punto naranja. Si quedan cerca, lo que viste en validation se sostiene en datos nuevos. Si la ★ queda bastante más arriba, tus decisiones se ajustaron a validation. La ★ mide hasta `P["n_eval"]` filas de test y la curva naranja `P["n_val_loss"]` de validation: con pocas filas, una diferencia chica es ruido.
 
 **Cómo leer las barras.** Son las de la sección 07, **antes → después**, con test junto a validation: una gráfica por métrica, gris el base (en validation, el benchmark de la sección 03) y morado el LoRA, y la flecha dice hacia dónde es mejor. Lo que importa es si la ventaja del LoRA sobre el base se mantiene en test.

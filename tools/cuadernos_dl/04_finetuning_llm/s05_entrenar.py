@@ -134,6 +134,8 @@ def entrenar():
             hist["validation"].append((paso, perdida_val()))
     if paso < P["pasos"]:
         print(f"¡Ojo! solo {paso} pasos válidos de {P['pasos']} (inf/NaN)")
+    if hist["validation"][-1][0] != paso:  # que la curva cierre en el final
+        hist["validation"].append((paso, perdida_val()))
     LM.eval()
     LM.config.use_cache = True            # para generar rápido
     return hist

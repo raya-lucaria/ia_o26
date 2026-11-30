@@ -83,7 +83,11 @@ def tira_lambda(prompt, semilla0=7):
           etiquetas=[f"λ = {lam:g}" for lam in LAMBDAS_TIRA])
 
 
-tira_lambda(MI_PROMPT, MI_SEMILLA)
+# 7 imágenes: no se generan con «Ejecutar todo». Usa el panel de abajo o
+# pon CORRER_TIRA = True. (La prueba rápida en CPU, RAPIDO, sí la corre.)
+CORRER_TIRA = False
+if CORRER_TIRA or RAPIDO:
+    tira_lambda(MI_PROMPT, MI_SEMILLA)
 
 # %% [codigo] s09-tira-panel
 try:

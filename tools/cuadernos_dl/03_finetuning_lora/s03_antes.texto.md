@@ -21,13 +21,13 @@ Un pipeline real empieza por conocer el modelo preentrenado: quién lo hizo, con
 | Pregunta | Respuesta |
 |---|---|
 | ¿Qué es? | Un *latent diffusion model*: genera en un espacio comprimido (el latent) y al final lo convierte en píxeles. La idea es de Rombach y coautores (grupo CompVis, LMU Múnich), publicada en CVPR 2022. |
-| ¿Quién lo entrenó? | CompVis, con cómputo de Stability AI y Runway. La versión 1.5 la publicó Runway en octubre de 2022. El repositorio original se retiró en 2024; aquí usamos su copia `stable-diffusion-v1-5/stable-diffusion-v1-5`. |
-| ¿Con qué datos? | Pares imagen-texto de LAION-5B, recolectados de la web. La 1.5 se afinó a 512×512 sobre «laion-aesthetics v2 5+», un subconjunto filtrado por calidad estética. |
+| ¿Quién lo entrenó? | Su ficha acredita a Robin Rombach (LMU Múnich) y Patrick Esser (Runway). Stability AI donó el cómputo: 32 × 8 GPUs A100. Runway publicó la versión 1.5 en octubre de 2022. Ese repositorio se retiró después; aquí usamos su copia `stable-diffusion-v1-5/stable-diffusion-v1-5`. |
+| ¿Con qué datos? | Pares imagen-texto de LAION-5B, recolectados de la web. La 1.5 parte de la 1.2 y se afinó 595 mil pasos a 512×512 sobre «laion-aesthetics v2 5+», un subconjunto filtrado por calidad estética. |
 | ¿Cómo entiende el texto? | Con el text encoder de CLIP ViT-L/14 de OpenAI, que **no** se entrenó junto con el resto. |
 | ¿Tamaño? | Lo imprimió la celda de arriba, pieza por pieza. |
 | ¿Licencia? | CreativeML OpenRAIL-M: permite usarlo y adaptarlo, con restricciones de uso. |
 
-Durante el entrenamiento se quitó el texto en una fracción de los ejemplos. Por eso el modelo sabe generar con prompt y sin él, y la generación puede **exagerar** la diferencia entre ambas: eso es la *guidance scale* que usarás en el laboratorio.
+Durante el entrenamiento se quitó el texto en el 10 % de los ejemplos. Por eso el modelo sabe generar con prompt y sin él, y la generación puede **exagerar** la diferencia entre ambas: eso es la *guidance scale* que usarás en el laboratorio.
 
 **Cómo leer el diagrama.** El dato fluye de izquierda a derecha. El prompt se vuelve tokens y CLIP los convierte en embeddings $c$. El UNet parte de ruido puro $x_T$ y lo limpia paso a paso: la flecha curva indica que se ejecuta una vez por paso de inferencia, y en cada paso mira al texto mediante cross-attention. Al final, el VAE decoder agranda el latent limpio $x_0$ a una imagen. Todas las cifras salen de la configuración del modelo cargado.
 
@@ -67,15 +67,15 @@ En un pipeline real, **se mide el modelo antes de entrenar**. Sin esa línea bas
 | Parecido al estilo | ¿Qué tan cerca queda la generación del centro de tus imágenes reales? |
 | Vecino en train | ¿Qué tan cerca queda de alguna imagen concreta de train? |
 | Olvido | ¿Respeta prompts ajenos a tu dataset? |
-| Loss de difusión | ¿Qué tan bien predice el ruido? Se agrega en la sección 05, cuando se fijan los pares de ruido. |
+| Loss de difusión | ¿Qué tan bien predice el ruido? Se mide en la sección 05, cuando se fijan los pares de ruido, y se guarda en `LOSS_BASE_VAL`. |
 
-En la sección 07 se explica cada una a fondo. Aquí importa que quedan guardadas en `BENCH_BASE`: las secciones 07 y 08 las mostrarán como **antes → después**. Test no se toca.
+En la sección 07 se explica cada una a fondo. Aquí importa que quedan guardadas en `BENCH_BASE`: las secciones 07 y 08 las mostrarán como **antes → después**, y la sección 07 reutiliza estas mismas imágenes del base en lugar de generarlas otra vez. Test no se toca. Al terminar, CLIP sale de la GPU para dejarle memoria al entrenamiento.
 
 La primera celda carga CLIP y define las herramientas de medir. La segunda define las métricas. La tercera mide al base y arma la tarjeta.
 
 ### celda: s03-bench-leer
 
-**Cómo leer la tarjeta.** La tabla es el punto de partida en validation. Las columnas «referencia» dicen qué valor tendrían imágenes reales. Debajo, cada prompt de `prompts.txt`, numerado, con su CLIP score y una imagen del base con el mismo número: un score bajo indica que el base no entiende bien ese prompt, y ahí puede ayudar el adaptador.
+**Cómo leer la tarjeta.** La tabla es el punto de partida en validation. Las columnas «referencia» dicen qué valor tendrían imágenes reales. Debajo, cada prompt de `prompts.txt`, numerado, con su CLIP score **promedio sobre todas las semillas** y la imagen del base con la primera semilla: un score bajo indica que el base no entiende bien ese prompt, y ahí puede ayudar el adaptador.
 
 ### celda: s03-pruebalo-explica
 

@@ -17,7 +17,7 @@ Tu adaptador ya está entrenado, medido en validation y evaluado en test. Esta s
 **¿Copió o generalizó?** Junto a cada imagen generada aparece la imagen de **train** más parecida según CLIP, con su coseno.
 
 - Si la generada y su vecina se ven casi iguales y el coseno queda muy por encima de la referencia impresa debajo, el adaptador pudo **memorizar** esa imagen.
-- Si comparten estilo pero no la composición, y el coseno está cerca de la referencia, el adaptador **generalizó** el estilo.
+- Si comparten estilo pero no la composición, y el coseno está cerca de la referencia, el ejemplo es **compatible con generalización**. Antes de atribuírselo al adaptador, compara con la imagen del base a la misma semilla, a su izquierda: con $\lambda=0$ también aparece un vecino y un coseno.
 - La referencia es el coseno promedio entre una imagen real de validation y su vecina en train: lo normal para una imagen nueva de tu dataset.
 
 Ejecuta la primera celda con las variables `MI_…`, o usa el panel de abajo y presiona **Generar**.
@@ -26,7 +26,7 @@ Ejecuta la primera celda con las variables `MI_…`, o usa el panel de abajo y p
 
 ### Tira de λ
 
-Un solo clic genera el mismo prompt con la misma semilla para $\lambda=0, 0.25, \dots, 1.5$, en una fila. Lee la tira de izquierda a derecha.
+Un solo clic genera el mismo prompt con la misma semilla para $\lambda=0, 0.25, \dots, 1.5$, en una fila. Son siete imágenes, así que «Ejecutar todo» no la genera: presiona **Generar la tira** en el panel, o pon `CORRER_TIRA = True` y ejecuta la celda. Lee la tira de izquierda a derecha.
 
 - En $\lambda=0$ ves el modelo base.
 - En $\lambda=1$, la corrección que entrenaste.

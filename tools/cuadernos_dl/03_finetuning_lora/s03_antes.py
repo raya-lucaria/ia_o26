@@ -276,7 +276,7 @@ def emb_imagenes(imgs):
     """(N, D) con norma 1: el coseno entre dos imágenes es su producto punto."""
     out = []
     for i in range(0, len(imgs), 32):
-        x = PROC(images=imgs[i:i + 32], return_tensors="pt").to(DEVICE)
+        x = PROC(images=imgs[i:i + 32], return_tensors="pt").to(CLIP.device)
         out.append(_vector(CLIP.get_image_features(**x)).float().cpu())
     return F.normalize(torch.cat(out), dim=-1)
 
@@ -284,7 +284,7 @@ def emb_imagenes(imgs):
 @torch.no_grad()
 def emb_textos(textos):
     x = PROC(text=list(textos), return_tensors="pt", padding=True,
-             truncation=True, max_length=77).to(DEVICE)
+             truncation=True, max_length=77).to(CLIP.device)
     return F.normalize(_vector(CLIP.get_text_features(**x)).float().cpu(), dim=-1)
 
 
@@ -356,13 +356,14 @@ def m_olvido(semillas, modelos=("base", "LoRA")):
 # %% [codigo] s03-bench
 # La tarjeta de benchmark del BASE en validation. Las mismas parejas
 # (caption, semilla 1000, 1001, …) que medirá la sección 07 con LoRA.
+CLIP.to(DEVICE)                     # por si vuelves a correr la tarjeta
 GEN_BENCH = generadas("validation", 1000, modelos=("base",))
 OLVIDO_BENCH, _ = m_olvido(P["semillas"], modelos=("base",))
 BENCH_BASE = {"CLIP score": m_clip(GEN_BENCH),
               "parecido al estilo": m_estilo("validation", GEN_BENCH),
               "vecino en train": m_memoria("validation", GEN_BENCH),
               "olvido": OLVIDO_BENCH.mean().to_dict()}
-# (la loss de difusión del base se agrega en la sección 05, al fijar el ruido)
+# (la loss de difusión del base se mide en la sección 05: LOSS_BASE_VAL)
 display(pd.DataFrame(BENCH_BASE).T.style.format("{:.4f}", na_rep="—")
         .set_caption("BENCHMARK DEL MODELO BASE · validation · antes de entrenar"))
 
@@ -370,14 +371,18 @@ display(pd.DataFrame(BENCH_BASE).T.style.format("{:.4f}", na_rep="—")
 n = len(P["semillas"])
 POR_PROMPT = pd.DataFrame(
     {"prompt": PROMPTS,
-     "CLIP score del base": [clip_score(ANTES[j * n:(j + 1) * n], [p] * n)
-                             for j, p in enumerate(PROMPTS)]},
+     f"CLIP medio ({n} semillas)": [clip_score(ANTES[j * n:(j + 1) * n], [p] * n)
+                                    for j, p in enumerate(PROMPTS)]},
     index=pd.RangeIndex(1, len(PROMPTS) + 1, name="#"))
 display(POR_PROMPT.round(2))
 malla(ANTES[::n], filas=1, titulo="Benchmark · el base con tus prompts "
       f"(semilla {P['semillas'][0]}), con su CLIP score",
-      etiquetas=[f"#{i} · CLIP {s:.1f}"
-                 for i, s in POR_PROMPT["CLIP score del base"].items()])
+      etiquetas=[f"#{i} · CLIP medio {s:.1f}"
+                 for i, s in POR_PROMPT.iloc[:, 1].items()])
+# CLIP no se usa hasta la sección 07: fuera de la GPU mientras se entrena.
+CLIP.to("cpu")
+if CUDA:
+    torch.cuda.empty_cache()
 
 # %% [texto] s03-bench-leer
 

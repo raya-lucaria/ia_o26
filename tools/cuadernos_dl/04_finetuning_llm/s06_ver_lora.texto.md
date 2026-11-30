@@ -44,6 +44,8 @@ Ahora sí hay LoRA. La celda arranca con el primer prompt de **validation** y po
 
 **Qué buscar.** Sube $\lambda$ poco a poco y localiza el valor en que la respuesta adopta el formato de tu dataset. Pasa de 1 y mira si la respuesta mejora o empieza a degradarse. Con temperatura, cambia solo la semilla: ¿qué parte de la respuesta se mantiene firme?
 
+**El slider es exploratorio.** Al terminar cada clic, `escala_lora` devuelve el adaptador a $\lambda=1$. Las métricas de las secciones 07 y 08 miden siempre el LoRA con $\lambda=1$, tal como se entrenó. Con temperatura, el sorteo se hace entre los tokens que reúnen la probabilidad `top_p` (aquí 1, todos), sin otro filtro.
+
 ### celda: s06-merge-explica
 
 `merge_and_unload()` suma $\Delta W$ a $W_0$ en una copia del modelo y elimina las capas LoRA de esa copia. La celda cuenta las capas y los parámetros restantes, compara los logits del siguiente token (solo la última posición, para no llenar la memoria con prompts largos) y comprueba si coinciden las respuestas de `prompts.txt`.

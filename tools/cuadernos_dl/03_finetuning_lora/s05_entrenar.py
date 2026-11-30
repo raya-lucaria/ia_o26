@@ -95,10 +95,9 @@ def perdida(conjunto, lora=True):
 
 
 print("t fijos de validation:", RUIDO_VAL[0].tolist())
-# La última cifra de la tarjeta de benchmark de la sección 03.
-BENCH_BASE["loss de difusión"] = {"base": perdida("validation", lora=False)}
-print(f"loss de validation del base: {BENCH_BASE['loss de difusión']['base']:.4f}"
-      " (va a BENCH_BASE)")
+# La última cifra del benchmark del base (la sección 07 la suma a la tarjeta).
+LOSS_BASE_VAL = perdida("validation", lora=False)
+print(f"loss de validation del base: {LOSS_BASE_VAL:.4f} (LOSS_BASE_VAL)")
 
 # %% [texto] s05-entrenar-explica
 
@@ -130,9 +129,6 @@ ESCALADOR = torch.amp.GradScaler("cuda", enabled=CUDA)
 print(f"AdamW lr={P['lr']} · warmup {WARMUP} pasos · cosine hasta "
       f"{P['pasos']} · batch {P['batch']}")
 
-# %% [texto] s05-receta-explica
-
-# %% [codigo] s05-receta
 # La receta, leída de los objetos reales que acabas de crear.
 CFG = UNET.peft_config["default"]
 RECETA = pd.DataFrame([
@@ -151,13 +147,18 @@ RECETA = pd.DataFrame([
      "fp16 ahorra memoria; A y B en fp32 para que GradScaler funcione."),
     ("gradient clipping", "norma ≤ 1.0", "Un batch raro no da un salto enorme."),
 ], columns=["qué", "valor", "por qué"]).set_index("qué")
+# El lr de cada paso, sacado de la función del scheduler real (sin avanzarlo).
+PASOS_LR = np.arange(1, P["pasos"] + 1)
+LRS = [OPT.defaults["lr"] * SCHED.lr_lambdas[0](k - 1) for k in PASOS_LR]
+
+# %% [texto] s05-receta-explica
+
+# %% [codigo] s05-receta
+# Solo lee RECETA y LRS (de la celda anterior): se puede repetir tras entrenar.
 display(RECETA)
 
-# El lr de cada paso, sacado de la función del scheduler real (sin avanzarlo).
-pasos_lr = np.arange(1, P["pasos"] + 1)
-lrs = [OPT.defaults["lr"] * SCHED.lr_lambdas[0](k - 1) for k in pasos_lr]
 fig, ax = plt.subplots(figsize=(8, 3.2))
-ax.plot(pasos_lr, lrs, color=COLORES["train"], lw=2)
+ax.plot(PASOS_LR, LRS, color=COLORES["train"], lw=2)
 ax.axvspan(1, WARMUP + 1, color="gray", alpha=0.15, label=f"warmup ({WARMUP} pasos)")
 ax.set(xlabel="paso de entrenamiento", ylabel="learning rate",
        title="El schedule: warmup lineal + cosine (antes de entrenar)")

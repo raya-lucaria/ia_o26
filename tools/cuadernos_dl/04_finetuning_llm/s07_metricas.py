@@ -69,14 +69,17 @@ def barras(tablas, titulo):
     plt.show()
 
 # %% [codigo] s07-validation
-VAL_TABLA, VAL_PRED = evaluar("validation")
+# El base ya se midió en §03 (BENCH_BASE): aquí solo se evalúa el LoRA, con
+# las mismas filas y límites. Si cambiaste alguno, el benchmark ya no vale.
+_ahora = {k: P[k] for k in BENCH_CONF}
+assert BENCH_CONF == _ahora, (
+    f"Cambiaste {BENCH_CONF} → {_ahora} después de §03: vuelve a ejecutar "
+    "desde §03 para medir de nuevo el base.")
+_tabla, _pred = evaluar("validation", modelos=[("LoRA", True)])
+VAL_TABLA = pd.concat([BENCH_BASE, _tabla])          # antes → después
+VAL_PRED = {"base": BENCH_PRED["base"], "LoRA": _pred["LoRA"]}
 display(VAL_TABLA.round(3))
-# El base de hoy tiene que repetir el benchmark de §03: mismas filas, greedy.
-print("¿el base repite el benchmark de §03?",
-      np.allclose(VAL_TABLA.loc[["base"]].values, BENCH_BASE.values,
-                  rtol=1e-3, equal_nan=True))
-# Antes → después: el base es BENCH_BASE (§03); el LoRA, el de hoy.
-ANTES_DESPUES = pd.concat([BENCH_BASE, VAL_TABLA.loc[["LoRA"]]])
+ANTES_DESPUES = VAL_TABLA
 barras({"validation": ANTES_DESPUES},
        "Antes → después en validation: benchmark del base (§03) contra LoRA")
 mostrar(por_ejemplo("validation", VAL_PRED))

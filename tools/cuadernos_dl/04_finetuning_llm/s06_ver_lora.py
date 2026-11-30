@@ -110,7 +110,9 @@ def comparar(prompt, lam=1.0, semilla_=0, temperatura=0.0, top_p=1.0,
     temperatura 0: greedy (sin azar); > 0: sortea cada token."""
     muestreo = {}
     if temperatura > 0:
-        muestreo = dict(do_sample=True, temperature=temperatura, top_p=top_p)
+        # top_k=0: sin el filtro oculto de 50 tokens; solo top_p recorta.
+        muestreo = dict(do_sample=True, temperature=temperatura, top_p=top_p,
+                        top_k=0)
     t0 = time.perf_counter()
     semilla(semilla_)
     base = generar(prompt, lora=False, max_new=max_new, **muestreo)[0]

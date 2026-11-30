@@ -82,7 +82,7 @@ def _fila_de_arriba(eje, lora):
     c = LM.config
     V, d, N = c.vocab_size, c.hidden_size, c.num_hidden_layers
     fijo = "\n(congelado)" if lora else ""
-    cajas = ["texto", f"tokenizer\nV = {V:,} tokens",
+    cajas = ["texto", f"tokenizer\n{len(TOK):,} tokens",
              f"embeddings\n{V:,} × {d}{fijo}", f"{N} × bloque\ndecoder",
              f"RMSNorm\nfinal{fijo}",
              f"LM head\n{d} → {V:,}" + ("\n(= embeddings)"
@@ -339,7 +339,7 @@ def candidatos(prompt, prefijo="", lora=False, k=5):
     x = TOK([formatear(prompt) + prefijo], return_tensors="pt",
             add_special_tokens=False).to(DEVICE)
     with _sin_adaptador(LM, not lora):
-        logits = LM(**x).logits[0, -1].float()
+        logits = LM(**x, logits_to_keep=1).logits[0, -1].float()
     p, ids = logits.softmax(-1).topk(k)
     return [("[fin]" if i in TOK.all_special_ids else TOK.decode([i]), q)
             for i, q in zip(ids.tolist(), p.tolist())]
@@ -377,6 +377,10 @@ mostrar_top5({"base": candidatos(PROMPTS[0])},
 mostrar_top5({"base": candidatos("¿Cuál es la capital de Francia?",
                                  prefijo="La capital de Francia es")},
              "después de «La capital de Francia es»")
+# Una palabra puede ocupar varios tokens: la barra solo muestra el primero.
+print("« París» se escribe con estos tokens:", " · ".join(
+    visible(TOK.decode([i]))
+    for i in TOK(" París", add_special_tokens=False)["input_ids"]))
 
 # %% [codigo] s03-antes
 # El modelo base con tus prompts de prueba (los que NO están en el dataset).
@@ -415,9 +419,10 @@ def tokenizar(ej):
             "n_prompt": len(p), "cortado": len(p) + len(c) > P["max_len"]}
 
 
-TOKS, RESUMEN = {}, {}
-for parte, ejs in DATOS.items():
-    todos = [dict(tokenizar(e), i=i) for i, e in enumerate(ejs)]  # i: su fila
+def preparar(parte):
+    """Tokeniza un split entero y guarda sus ejemplos y su resumen de recortes
+    en TOKS[parte] y RESUMEN[parte]."""
+    todos = [dict(tokenizar(e), i=i) for i, e in enumerate(DATOS[parte])]
     # sin ningún token de completion (el prompt solo ya llena max_len): fuera
     TOKS[parte] = [t for t in todos if any(l != -100 for l in t["labels"])]
     RESUMEN[parte] = {"ejemplos": len(todos),
@@ -425,6 +430,13 @@ for parte, ejs in DATOS.items():
                       "descartados": len(todos) - len(TOKS[parte]),
                       "tokens (mediana)": int(np.median(
                           [len(t["ids"]) for t in todos]))}
+
+
+# Solo train y validation: test se prepara al entrar a §08, para que ni
+# siquiera sus recortes influyan en lo que decidas antes.
+TOKS, RESUMEN = {}, {}
+for parte in ["train", "validation"]:
+    preparar(parte)
 print({k: len(v) for k, v in TOKS.items()}, "ejemplos tokenizados por split")
 
 # %% [codigo] s03-perdida
@@ -550,6 +562,8 @@ METRICAS = {"loss": "↓ mejor", "perplexity": "↓ mejor",
 # y métricas que §07 usará con el LoRA. Test no se toca aquí.
 BENCH_TABLA, BENCH_PRED = evaluar("validation", modelos=[("base", False)])
 BENCH_BASE = BENCH_TABLA.loc[["base"]]
+# Con qué se midió: §07 reutiliza el benchmark solo si nada de esto cambió.
+BENCH_CONF = {k: P[k] for k in ("n_eval", "max_new", "max_len")}
 
 
 def tarjeta_metricas(fila, titulo):

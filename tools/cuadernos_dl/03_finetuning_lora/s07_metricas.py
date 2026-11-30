@@ -7,9 +7,15 @@
 
 # %% [codigo] s07-generadas
 # CLIP y las funciones de métricas se definieron en la sección 03 (benchmark).
-# Mismas parejas (caption, semilla 1000, 1001, …) que el benchmark del base.
-GEN_VAL = generadas("validation", 1000)
-print(f"{P['n_gen']} imágenes de validation generadas con el base y con LoRA")
+# El base ya se generó ahí con las mismas parejas (caption, semilla 1000, …):
+# aquí solo se genera LoRA y se reutilizan las imágenes del base.
+CLIP.to(DEVICE)                       # salió de la GPU durante el entrenamiento
+solo_lora = generadas("validation", 1000, modelos=("LoRA",))
+GEN_VAL = {"textos": GEN_BENCH["textos"], "base": GEN_BENCH["base"],
+           "LoRA": solo_lora["LoRA"],
+           "emb": {"base": GEN_BENCH["emb"]["base"],
+                   "LoRA": solo_lora["emb"]["LoRA"]}}
+print(f"{P['n_gen']} imágenes de validation con LoRA (las del base vienen de §03)")
 
 # %% [texto] s07-loss-explica
 
@@ -46,7 +52,8 @@ print(pd.Series(VAL["vecino en train"]).round(3).to_string())
 # %% [codigo] s07-olvido
 # PROMPTS_AJENOS y m_olvido viven en la sección 03. Si tu dataset ES de
 # perros, ciudades o fruta, cambia PROMPTS_AJENOS allá y vuelve a correr.
-OLVIDO_VAL, _ = m_olvido(P["semillas"])
+olvido_lora, _ = m_olvido(P["semillas"], modelos=("LoRA",))
+OLVIDO_VAL = OLVIDO_BENCH[["base"]].join(olvido_lora)     # el base, de §03
 VAL["olvido"] = OLVIDO_VAL.mean().to_dict()
 display(OLVIDO_VAL.assign(**{"LoRA − base": OLVIDO_VAL["LoRA"] -
                              OLVIDO_VAL["base"]}).round(2))
@@ -114,7 +121,10 @@ def barras(por_split, titulo):
         margen = 0.3 * max(alto - bajo, 0.02 * max(abs(bajo), abs(alto)), 1e-6)
         eje.set_ylim(bajo - margen, alto + 1.5 * margen)
         eje.ticklabel_format(axis="y", useOffset=False)
-        eje.set_xticks(range(len(splits)), splits)
+        # El olvido no usa ejemplos de test: solo prompts ajenos y otras semillas.
+        eje.set_xticks(range(len(splits)), [
+            "semillas\nnuevas" if m == "olvido" and sp == "test" else sp
+            for sp in splits])
         eje.set_title(f"{m}\n{SENTIDO[m]}", fontsize=9)
         eje.tick_params(labelsize=8)
         manijas, nombres = eje.get_legend_handles_labels()
@@ -132,9 +142,8 @@ def solo(medidas, quien):
             for m, d in medidas.items()}
 
 
-barras({"ANTES\nbase · benchmark §03": solo(BENCH_BASE, "base"),
+# La tarjeta de §03 más la loss del base que midió §05.
+ANTES_BENCH = {**BENCH_BASE, "loss de difusión": {"base": LOSS_BASE_VAL}}
+barras({"ANTES\nbase · benchmark §03": solo(ANTES_BENCH, "base"),
         "DESPUÉS\nLoRA": solo(VAL, "LoRA")},
        "VALIDATION · antes → después, una gráfica por métrica")
-dif = max(abs(BENCH_BASE[m]["base"] - VAL[m]["base"]) for m in BENCH_BASE)
-print(f"El base medido hoy contra su tarjeta de la sección 03: diferencia "
-      f"máxima {dif:.1e} (mismas imágenes y semillas; ≈ 0 es lo esperado).")

@@ -75,4 +75,4 @@ La celda compara el CLIP score de base y LoRA en tres prompts ajenos, con las mi
 - **Gris** es el base y **morado** es LoRA. La raya negra punteada es la referencia, en las dos métricas que la tienen.
 - Debajo del nombre de cada métrica está su sentido: **↓ mejor** (la loss), **↑ mejor** (CLIP score y parecido al estilo), **≈ referencia** (vecino en train: lejos por arriba sugiere copia) y **≈ base** (olvido: lo bueno es que LoRA no caiga).
 - Cada gráfica tiene su propia escala y **el eje vertical no empieza en 0**: así se ven diferencias chicas. Lee el número sobre cada barra antes de juzgar el tamaño de la diferencia.
-- La línea impresa debajo compara el base de hoy con su tarjeta. Usan las mismas imágenes y semillas, así que la diferencia debe ser cero o casi: en la GPU, fp16 puede mover la última cifra.
+- El «antes» no se vuelve a generar: son las imágenes y cifras de la tarjeta de la sección 03, más la loss del base que midió la sección 05 (`LOSS_BASE_VAL`). Esta sección solo genera con LoRA, con las mismas parejas de caption y semilla.

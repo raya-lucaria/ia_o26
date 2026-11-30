@@ -15,15 +15,17 @@ try:
     import ipywidgets as W
     _ancho = W.Layout(width="95%")
     # Prompts para elegir: los tuyos y algunos de validation (test, no).
-    _opciones = {f"prompts.txt · {p[:60]}": p for p in PROMPTS}
-    _opciones.update({f"validation · {e['prompt'][:60]}": e["prompt"]
-                      for e in DATOS["validation"][:5]})
-    _lista = W.Dropdown(options=list(_opciones), description="elegir",
-                        layout=_ancho)
+    # Pares (etiqueta numerada, prompt completo): dos prompts que empiezan
+    # igual no se pisan.
+    _fuentes = ([("prompts.txt", p) for p in PROMPTS]
+                + [("validation", e["prompt"]) for e in DATOS["validation"][:5]])
+    _lista = W.Dropdown(options=[(f"{j}. {f} · {p[:55]}", p) for j, (f, p)
+                                 in enumerate(_fuentes, 1)],
+                        description="elegir", layout=_ancho)
     _texto = W.Textarea(value=LAB["prompt"], description="prompt",
                         layout=W.Layout(width="95%", height="80px"))
     # Elegir de la lista solo copia el texto al cuadro: no genera nada.
-    _lista.observe(lambda c: setattr(_texto, "value", _opciones[c["new"]]),
+    _lista.observe(lambda c: setattr(_texto, "value", c["new"]),
                    names="value")
     display(_lista)
     panel({"prompt": _texto,
@@ -58,14 +60,17 @@ def respuesta_ids(prompt, lora=True, lam=1.0):
 
 
 @torch.no_grad()
-def prob_tokens(prompt, ids, lora=True, lam=1.0):
-    """p(token | prompt y tokens anteriores) de cada token de `ids`."""
+def logp_tokens(prompt, ids, lora=True, lam=1.0):
+    """log p(token | prompt y tokens anteriores) de cada token de `ids`:
+    lo mismo que la cross_entropy de §05, token por token."""
     p_ids = TOK(formatear(prompt), add_special_tokens=False)["input_ids"]
     n = len(p_ids)
     x = torch.tensor([p_ids + list(ids)], device=DEVICE)
     with _sin_adaptador(LM, not lora), escala_lora(lam):
-        logits = LM(input_ids=x).logits[0, n - 1:-1].float()
-    return logits.softmax(-1).gather(1, x[0, n:, None])[:, 0].tolist()
+        # solo los logits de las posiciones que predicen `ids`: poca memoria
+        logits = LM(input_ids=x, logits_to_keep=len(ids) + 1).logits[0, :-1]
+    logp = logits.float().log_softmax(-1)
+    return logp.gather(1, x[0, n:, None])[:, 0].tolist()
 
 
 def pintar(ids, probs):
@@ -83,17 +88,28 @@ def pintar(ids, probs):
 def colorear(prompt, referencia="", lam=1.0):
     """Sin referencia: cada modelo colorea SU respuesta greedy. Con ella:
     los dos colorean la referencia (teacher forcing, como la loss)."""
+    n_p = len(TOK(formatear(prompt), add_special_tokens=False)["input_ids"])
+    if n_p >= P["max_len"]:            # un texto enorme llenaría la GPU
+        print(f"El prompt ocupa {n_p} tokens; el límite es max_len = "
+              f"{P['max_len']}. Acórtalo.")
+        return
+    if referencia:   # como en §05: con su marca de fin y recortada a max_len
+        t = tokenizar({"prompt": prompt, "completion": referencia})
+        ref_ids = t["ids"][t["n_prompt"]:]
+        if t["cortado"]:
+            print(f"(la referencia se recortó a max_len = {P['max_len']} "
+                  "tokens, como en §05)")
     columnas = {}
     for nombre, lora in [("base", False), (f"LoRA · λ = {lam:g}", True)]:
-        ids = (TOK(referencia, add_special_tokens=False)["input_ids"]
-               if referencia else respuesta_ids(prompt, lora, lam))
+        ids = ref_ids if referencia else respuesta_ids(prompt, lora, lam)
         if not ids:
             columnas[nombre] = ("(respuesta vacía)", float("nan"))
             continue
-        probs = prob_tokens(prompt, ids, lora, lam)
-        nll = -np.mean(np.log(np.clip(probs, 1e-12, 1)))
-        columnas[nombre] = (pintar(ids, probs), nll)
+        logp = logp_tokens(prompt, ids, lora, lam)
+        columnas[nombre] = (pintar(ids, np.exp(logp)), -np.mean(logp))
     que = "la referencia" if referencia else "su propia respuesta"
+    cifra = ("loss de §05 en este ejemplo" if referencia
+             else "−log p medio de su respuesta")
     try:
         from IPython.display import HTML
         display(HTML(
@@ -106,13 +122,13 @@ def colorear(prompt, referencia="", lam=1.0):
             "wrap'>" + "".join(
                 f"<div style='flex:1;min-width:220px;background:#f6f6f6;color:"
                 f"#111;padding:6px 10px;border-left:5px solid "
-                f"{COLOR_MODELO[n.split(' ')[0]]}'><b>{n}</b> · −log p medio "
+                f"{COLOR_MODELO[n.split(' ')[0]]}'><b>{n}</b> · {cifra} "
                 f"= {v:.3f} nats<div style='font-family:monospace;line-height:"
                 f"1.9;margin-top:4px'>{h}</div></div>"
                 for n, (h, v) in columnas.items()) + "</div>"))
     except ImportError:
         for n, (_, v) in columnas.items():
-            print(f"{n}: −log p medio = {v:.3f} nats")
+            print(f"{n}: {cifra} = {v:.3f} nats")
 
 
 # Primero, cada modelo con su propia respuesta a tu primer prompt de prueba.

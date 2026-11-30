@@ -4,7 +4,9 @@
 # %% [texto] s08-intro
 
 # %% [codigo] s08-test
-# El test, por primera y única vez: sus recortes (ver §05) y sus métricas.
+# El test, por primera y única vez: se tokeniza con la misma preparar() de
+# §03, y se muestran sus recortes (ver §05) y sus métricas.
+preparar("test")
 display(pd.Series(RESUMEN["test"], name="test").to_frame().T)
 TEST_TABLA, TEST_PRED = evaluar("test")
 display(TEST_TABLA.round(3))
