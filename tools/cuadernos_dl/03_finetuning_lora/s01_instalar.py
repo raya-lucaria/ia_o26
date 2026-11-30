@@ -21,6 +21,19 @@ if FALTAN:
                    check=True)
 else:
     print("No falta nada que instalar.")
+
+# Colab trae un torchao viejo y las versiones nuevas de peft se niegan a crear
+# el LoRA con él («incompatible version of torchao»). No lo usamos: lo quito.
+from importlib.metadata import PackageNotFoundError, version
+from packaging.version import Version
+try:
+    if Version(version("torchao")) < Version("0.16"):
+        print("Quito torchao", version("torchao"), "(viejo; peft lo rechaza).")
+        subprocess.run([sys.executable, "-m", "pip", "uninstall", "-y", "-q",
+                        "torchao"], check=True)
+        importlib.invalidate_caches()
+except PackageNotFoundError:
+    pass
 print("MODO =", MODO, "· LARGO =", LARGO)
 
 # %% [texto] s01-gpu-explica
